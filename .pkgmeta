@@ -1,0 +1,22 @@
+package-as: Pantomime
+
+enable-nolib-creation: no
+
+ignore:
+  - ref
+  - tests
+  - Tools
+  - .github
+  - .vscode
+  - .busted
+  - .editorconfig
+  - .luacheckrc
+  - .luarc.json
+  - stylua.toml
+  - CLAUDE.md
+  - README.es.md
+  - Data/Schema.md
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

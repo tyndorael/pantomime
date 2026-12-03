@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+  "runtime.version": "Lua 5.1",
+  "workspace.ignoreDir": ["ref", ".release", ".luarocks", "lua_modules"],
+  "diagnostics.globals": [
+    "PantomimeDB",
+    "PantomimeCharDB",
+    "SLASH_PANTOMIME1",
+    "SLASH_PANTOMIME2",
+    "Pantomime_OnAddonCompartmentClick",
+    "Pantomime_OnAddonCompartmentEnter",
+    "Pantomime_OnAddonCompartmentLeave",
+    "BINDING_HEADER_PANTOMIME",
+    "describe",
+    "it",
+    "before_each",
+    "after_each",
+    "assert"
+  ]
+}
