@@ -31,11 +31,16 @@ Data\Categories.lua
 
 Core\Catalog.lua
 Core\Usage.lua
+Core\Wheels.lua
 Core\Performer.lua
 Core\Diagnostics.lua
 
+# Bindings.xml (addon root) is loaded by the client automatically; UI\Bindings.lua sets its labels.
+UI\Bindings.lua
 UI\EmoteButton.lua
 UI\Panel.lua
+UI\Wheel.lua
+UI\ChatButton.lua
 UI\TestPanel.lua
 
 Core\Commands.lua

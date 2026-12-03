@@ -45,6 +45,16 @@ describe("Core/Usage.lua", function()
 			assert.is_false(Usage.IsFavorite(db, "WAVE"))
 		end)
 
+		it("places a token at a shortcut position", function()
+			local db = { favorites = { "A", "B", "C" } }
+			assert.are.equal(1, Usage.SetFavoritePosition(db, "C", 1))
+			assert.are.same({ "C", "A", "B" }, db.favorites)
+			assert.are.equal(4, Usage.SetFavoritePosition(db, "NEW", 10))
+			assert.are.same({ "C", "A", "B", "NEW" }, db.favorites)
+			assert.are.equal(2, Usage.GetFavoritePosition(db, "A"))
+			assert.is_nil(Usage.GetFavoritePosition(db, "NOPE"))
+		end)
+
 		it("moves favorites within bounds", function()
 			local db = { favorites = { "A", "B", "C" } }
 			assert.is_true(Usage.MoveFavorite(db, "C", -1))

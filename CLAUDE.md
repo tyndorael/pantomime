@@ -98,13 +98,14 @@ when a `Camelot/` override exists, it is what Forever runs.
 ## Layout
 
 ```
-Pantomime.toc  Bindings.xml (Phase 2)
+Pantomime.toc  Bindings.xml (calls the global Pantomime_OnBinding; labels set in UI/Bindings.lua)
 Locales/   enUS.lua (base) + esES esMX ptBR deDE frFR (override only when GetLocale() matches)
 Core/      Init.lua (ns, DB defaults/migrations)  Events.lua (dispatcher + lifecycle, builds the catalog)
            Catalog.lua (pure)  Usage.lua (pure: recents, counts, favorites)  Performer.lua (chat gateway)
            Diagnostics.lua (/panto debug, /panto test)  Commands.lua (slash + Addon Compartment)
-           Custom/Sequence (Phase 3)
-UI/        Panel.lua  EmoteButton.lua (rows)  TestPanel.lua (+ Wheel, Preview, Editor, ChatButton, Settings…)
+           Wheels.lua (pure: wheel data + slot geometry)  Custom/Sequence (Phase 3)
+UI/        Panel.lua  EmoteButton.lua (rows)  Bindings.lua  Wheel.lua (radial)  ChatButton.lua  TestPanel.lua
+           (+ Preview, Editor, Settings… in later phases)
 Data/      Categories.lua, EmoteFlags (generated, Phase 4), Icons — enrichment only
 Tools/     gen_emote_flags.lua (Phase 4), syntax_check.lua
 tests/     busted specs (*_spec.lua); fixtures/forever_tokens.lua = real token list of the forever build

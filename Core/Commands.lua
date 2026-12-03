@@ -6,6 +6,9 @@ local function PrintHelp()
 	ns.Print(L.SLASH_HELP_HEADER)
 	ns.Print(L.SLASH_HELP_TOGGLE)
 	ns.Print(L.SLASH_HELP_EMOTE)
+	ns.Print(L.SLASH_HELP_WHEEL)
+	ns.Print(L.SLASH_HELP_WHEELMODE)
+	ns.Print(L.SLASH_HELP_CHATBUTTON)
 	ns.Print(L.SLASH_HELP_DEBUG)
 	ns.Print(L.SLASH_HELP_TEST)
 	ns.Print(L.SLASH_HELP_STOP)
@@ -13,9 +16,28 @@ local function PrintHelp()
 	ns.Print(L.SLASH_HELP_HELP)
 end
 
--- Subcommand -> handler(rest). Later phases add wheel, export, import...
+-- Subcommand -> handler(rest). Later phases add export, import...
 local SUBCOMMANDS = {
 	help = PrintHelp,
+	wheel = function(rest)
+		local index = tonumber(rest)
+		if index and index >= 1 and index <= ns.Wheels.COUNT and index == math.floor(index) then
+			ns.Wheel:Open(index, "click")
+		else
+			ns.Print(L.SLASH_WHEEL_USAGE)
+		end
+	end,
+	wheelmode = function()
+		local settings = ns.db.settings
+		settings.wheelClickToConfirm = not settings.wheelClickToConfirm
+		ns.Print(settings.wheelClickToConfirm and L.WHEEL_MODE_CLICK or L.WHEEL_MODE_HOLD)
+	end,
+	chatbutton = function()
+		local settings = ns.db.settings
+		settings.chatButton = not settings.chatButton
+		ns.ChatButton:Update()
+		ns.Print(settings.chatButton and L.CHAT_BUTTON_SHOWN or L.CHAT_BUTTON_HIDDEN)
+	end,
 	reset = function()
 		ns.Panel:ResetLayout()
 		ns.Print(L.PANEL_RESET_DONE)
@@ -39,12 +61,7 @@ local function PerformByName(text)
 	if not entry then
 		return false
 	end
-	local result = ns.Performer:Emote(entry.token, { fromHardwareEvent = true })
-	if result == ns.Performer.Result.RESTRICTED then
-		ns.Print(L.EMOTE_RESTRICTED:format(entry.name))
-	elseif result == ns.Performer.Result.ERROR then
-		ns.Print(L.EMOTE_FAILED:format(entry.name))
-	end
+	ns.Performer:EmoteWithFeedback(entry, { fromHardwareEvent = true })
 	return true
 end
 

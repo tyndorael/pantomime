@@ -54,6 +54,26 @@ function Usage.SetFavorite(db, token, isFavorite)
 	end
 end
 
+--- Puts `token` at favorites position `position` (adding it if needed). Favorite shortcut N performs
+--- favorites[N], so this is how an emote gets assigned to a shortcut. Returns the final position.
+function Usage.SetFavoritePosition(db, token, position)
+	Usage.SetFavorite(db, token, false)
+	local favorites = db.favorites
+	position = math.max(1, math.min(#favorites + 1, math.floor(position)))
+	table.insert(favorites, position, token)
+	return position
+end
+
+--- Position of `token` in the favorites, or nil.
+function Usage.GetFavoritePosition(db, token)
+	for i, favorite in ipairs(db.favorites or {}) do
+		if favorite == token then
+			return i
+		end
+	end
+	return nil
+end
+
 --- Moves a favorite by `delta` positions (-1 up, +1 down). Returns true when it moved.
 function Usage.MoveFavorite(db, token, delta)
 	local favorites = db.favorites or {}

@@ -143,6 +143,21 @@ function EmoteButton.ShowTooltip(button)
 	if entry.faction then
 		GameTooltip:AddLine(L.FLAG_FACTION_ONLY:format(L[FACTION_LABEL_KEYS[entry.faction]]), 1, 0.82, 0)
 	end
+	local position = ns.Usage.GetFavoritePosition(ns.db, entry.token)
+	local keyText = ns.Bindings.GetFavoriteKeyText(position)
+	if keyText then
+		GameTooltip:AddLine(L.TOOLTIP_SHORTCUT:format(keyText), 1, 0.82, 0)
+	end
+	local inWheels = {}
+	for index = 1, ns.Wheels.COUNT do
+		local wheel = ns.Wheels.Get(ns.db, index)
+		if wheel and ns.Wheels.Find(wheel, entry.token) then
+			inWheels[#inWheels + 1] = index
+		end
+	end
+	if #inWheels > 0 then
+		GameTooltip:AddLine(L.TOOLTIP_IN_WHEELS:format(table.concat(inWheels, ", ")), 1, 0.82, 0)
+	end
 	if ns.db.debug.restricted and ns.db.debug.restricted[entry.token] then
 		GameTooltip:AddLine(L.FLAG_RESTRICTED, 1, 0.3, 0.3, true)
 	end

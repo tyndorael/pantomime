@@ -60,6 +60,19 @@ describe("Core/Init.lua", function()
 			assert.are.equal(ns.DB_VERSION, db.version)
 		end)
 
+		it("v2 gives a v1 DB with an empty wheel list the default wheel 1", function()
+			local db = ns.MigrateDB({ version = 1, wheels = {} })
+			assert.are.equal(2, db.version)
+			assert.are.same(ns.DB_DEFAULTS.wheels, db.wheels)
+			assert.are_not.equal(ns.DB_DEFAULTS.wheels, db.wheels)
+		end)
+
+		it("v2 keeps wheels the player already has", function()
+			local custom = { [2] = { size = 4, slots = { "KISS" } } }
+			local db = ns.MigrateDB({ version = 1, wheels = custom })
+			assert.are.equal(custom, db.wheels)
+		end)
+
 		it("leaves a DB from a newer addon version untouched", function()
 			local db = ns.MigrateDB({ version = ns.DB_VERSION + 5, keep = true })
 			assert.are.equal(ns.DB_VERSION + 5, db.version)

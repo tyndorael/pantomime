@@ -27,8 +27,9 @@ globals = {
 	"Pantomime_OnAddonCompartmentClick",
 	"Pantomime_OnAddonCompartmentEnter",
 	"Pantomime_OnAddonCompartmentLeave",
-	-- Key bindings (Bindings.xml, Phase 2)
+	-- Key bindings (Bindings.xml). BINDING_NAME_PANTOMIME_* labels are written through _G in UI/Bindings.lua.
 	"BINDING_HEADER_PANTOMIME",
+	"Pantomime_OnBinding",
 }
 
 -- WoW API / FrameXML globals Pantomime READS. Add entries only after verifying them in ref/wow-ui-source.
@@ -78,6 +79,11 @@ read_globals = {
 	"ScrollUtil",
 	"ScrollBoxListMixin",
 	"ScrollBoxConstants",
+	"ChatFrameMenuButton",
+	"ChatFrame1",
+	-- Key bindings
+	"GetBindingKey",
+	"GetBindingText",
 	-- Emotes / chat
 	"MAXEMOTEINDEX",
 	"EmoteList",

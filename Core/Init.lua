@@ -6,7 +6,7 @@ ns.addonName = addonName
 ns.ICON = "Interface\\Icons\\Ability_Rogue_Disguise" -- TODO(verify): same icon as the TOC IconTexture
 
 -- Bump when the shape of PantomimeDB changes and add a matching entry to MIGRATIONS.
-ns.DB_VERSION = 1
+ns.DB_VERSION = 2
 ns.CHAR_DB_VERSION = 1
 
 ns.SCALE_MIN = 0.8
@@ -22,13 +22,17 @@ ns.DB_DEFAULTS = {
 		chatButton = true,
 		floatingButton = false,
 		lastTab = "FAVORITES",
+		wheelClickToConfirm = false,
 	},
 	panel = {
 		-- point = { point, relativePoint, x, y }, width, height (filled when the player moves/resizes)
 		collapsed = {}, -- category id -> true when folded in the "All" tab
 	},
 	favorites = { "WAVE", "BOW", "DANCE", "CHEER", "THANK", "LAUGH", "SALUTE", "SIT", "HELLO", "BYE" },
-	wheels = {},
+	-- Wheel 1 starts with the first 8 default favorites; wheels 2-4 are created when the player assigns to them.
+	wheels = {
+		{ size = 8, slots = { "WAVE", "BOW", "DANCE", "CHEER", "THANK", "LAUGH", "SALUTE", "SIT" } },
+	},
 	custom = {},
 	debug = {},
 }
@@ -41,8 +45,14 @@ ns.CHAR_DB_DEFAULTS = {
 }
 
 -- MIGRATIONS[n] upgrades a database from version n - 1 to version n.
--- Version 1 is the first release shape, so there is nothing to migrate yet.
-local MIGRATIONS = {}
+local MIGRATIONS = {
+	-- v2 (Phase 2): v1 saved an empty wheel list, which defaults never refill (lists are not merged).
+	[2] = function(db)
+		if type(db.wheels) ~= "table" or next(db.wheels) == nil then
+			db.wheels = ns.DeepCopy(ns.DB_DEFAULTS.wheels)
+		end
+	end,
+}
 local CHAR_MIGRATIONS = {}
 
 local function DeepCopy(value)

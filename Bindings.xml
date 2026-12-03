@@ -1,0 +1,51 @@
+<Bindings>
+	<!-- Key bindings: Game Menu > Options > Keybindings > Pantomime. Handlers live in UI/Bindings.lua. -->
+	<Binding name="PANTOMIME_TOGGLE" category="BINDING_HEADER_PANTOMIME">
+		Pantomime_OnBinding("TOGGLE")
+	</Binding>
+	<Binding name="PANTOMIME_TOGGLE_CURSOR" category="BINDING_HEADER_PANTOMIME">
+		Pantomime_OnBinding("TOGGLE_CURSOR")
+	</Binding>
+	<Binding name="PANTOMIME_WHEEL1" runOnUp="true" category="BINDING_HEADER_PANTOMIME">
+		Pantomime_OnBinding("WHEEL", 1, keystate)
+	</Binding>
+	<Binding name="PANTOMIME_WHEEL2" runOnUp="true" category="BINDING_HEADER_PANTOMIME">
+		Pantomime_OnBinding("WHEEL", 2, keystate)
+	</Binding>
+	<Binding name="PANTOMIME_WHEEL3" runOnUp="true" category="BINDING_HEADER_PANTOMIME">
+		Pantomime_OnBinding("WHEEL", 3, keystate)
+	</Binding>
+	<Binding name="PANTOMIME_WHEEL4" runOnUp="true" category="BINDING_HEADER_PANTOMIME">
+		Pantomime_OnBinding("WHEEL", 4, keystate)
+	</Binding>
+	<Binding name="PANTOMIME_FAVORITE1" category="BINDING_HEADER_PANTOMIME">
+		Pantomime_OnBinding("FAVORITE", 1)
+	</Binding>
+	<Binding name="PANTOMIME_FAVORITE2" category="BINDING_HEADER_PANTOMIME">
+		Pantomime_OnBinding("FAVORITE", 2)
+	</Binding>
+	<Binding name="PANTOMIME_FAVORITE3" category="BINDING_HEADER_PANTOMIME">
+		Pantomime_OnBinding("FAVORITE", 3)
+	</Binding>
+	<Binding name="PANTOMIME_FAVORITE4" category="BINDING_HEADER_PANTOMIME">
+		Pantomime_OnBinding("FAVORITE", 4)
+	</Binding>
+	<Binding name="PANTOMIME_FAVORITE5" category="BINDING_HEADER_PANTOMIME">
+		Pantomime_OnBinding("FAVORITE", 5)
+	</Binding>
+	<Binding name="PANTOMIME_FAVORITE6" category="BINDING_HEADER_PANTOMIME">
+		Pantomime_OnBinding("FAVORITE", 6)
+	</Binding>
+	<Binding name="PANTOMIME_FAVORITE7" category="BINDING_HEADER_PANTOMIME">
+		Pantomime_OnBinding("FAVORITE", 7)
+	</Binding>
+	<Binding name="PANTOMIME_FAVORITE8" category="BINDING_HEADER_PANTOMIME">
+		Pantomime_OnBinding("FAVORITE", 8)
+	</Binding>
+	<Binding name="PANTOMIME_FAVORITE9" category="BINDING_HEADER_PANTOMIME">
+		Pantomime_OnBinding("FAVORITE", 9)
+	</Binding>
+	<Binding name="PANTOMIME_FAVORITE10" category="BINDING_HEADER_PANTOMIME">
+		Pantomime_OnBinding("FAVORITE", 10)
+	</Binding>
+</Bindings>

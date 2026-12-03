@@ -213,6 +213,64 @@ end
 
 -- Context menu -----------------------------------------------------------------------------------------
 
+--- "Favorite shortcut" submenu: favorite shortcut N performs favorites[N], so assigning = moving there.
+local function AddShortcutMenu(root, entry)
+	local Usage = ns.Usage
+	local submenu = root:CreateButton(L.MENU_SHORTCUT)
+	local isFavorite = Usage.IsFavorite(ns.db, entry.token)
+	local reachable = #ns.db.favorites + (isFavorite and 0 or 1)
+	for position = 1, math.min(ns.Bindings.FAVORITE_COUNT, reachable) do
+		local keyText = ns.Bindings.GetFavoriteKeyText(position)
+		local label = keyText and L.MENU_SHORTCUT_N_KEY:format(position, keyText) or L.MENU_SHORTCUT_N:format(position)
+		submenu:CreateRadio(label, function()
+			return Usage.GetFavoritePosition(ns.db, entry.token) == position
+		end, function()
+			Usage.SetFavoritePosition(ns.db, entry.token, position)
+			Panel:Refresh(true)
+		end)
+	end
+end
+
+--- "Wheels" submenu: per wheel, toggle this emote, pick the slot count, open or empty the wheel.
+local function AddWheelsMenu(root, entry)
+	local Wheels = ns.Wheels
+	local submenu = root:CreateButton(L.MENU_WHEELS)
+	for index = 1, Wheels.COUNT do
+		local wheelMenu = submenu:CreateButton(L.WHEEL_TITLE:format(index))
+		wheelMenu:CreateCheckbox(L.MENU_IN_THIS_WHEEL, function()
+			local wheel = Wheels.Get(ns.db, index)
+			return wheel ~= nil and Wheels.Find(wheel, entry.token) ~= nil
+		end, function()
+			local wheel = Wheels.Get(ns.db, index, true)
+			if Wheels.Find(wheel, entry.token) then
+				Wheels.Remove(wheel, entry.token)
+			elseif not Wheels.Add(wheel, entry.token) then
+				ns.Print(L.WHEEL_FULL:format(index))
+			end
+		end)
+		wheelMenu:CreateDivider()
+		wheelMenu:CreateTitle(L.MENU_WHEEL_SLOTS)
+		for _, size in ipairs(Wheels.SIZES) do
+			wheelMenu:CreateRadio(tostring(size), function()
+				local wheel = Wheels.Get(ns.db, index)
+				return (wheel and wheel.size or Wheels.DEFAULT_SIZE) == size
+			end, function()
+				Wheels.SetSize(Wheels.Get(ns.db, index, true), size)
+			end)
+		end
+		wheelMenu:CreateDivider()
+		wheelMenu:CreateButton(L.MENU_WHEEL_OPEN, function()
+			ns.Wheel:Open(index, "click")
+		end)
+		wheelMenu:CreateButton(L.MENU_WHEEL_CLEAR, function()
+			local wheel = Wheels.Get(ns.db, index)
+			if wheel then
+				Wheels.Clear(wheel)
+			end
+		end)
+	end
+end
+
 local function OpenContextMenu(owner, entry)
 	MenuUtil.CreateContextMenu(owner, function(_, root)
 		root:CreateTitle(entry.name)
@@ -233,6 +291,9 @@ local function OpenContextMenu(owner, entry)
 				end
 			end)
 		end
+		AddShortcutMenu(root, entry)
+		AddWheelsMenu(root, entry)
+		root:CreateDivider()
 		root:CreateButton(L.MENU_PUT_IN_CHAT, function()
 			ChatFrameUtil.OpenChat(entry.command .. " ")
 		end)
@@ -503,18 +564,11 @@ end
 --- Performs an emote from a click or key press (hardware event). keepOpen comes from Shift.
 function Panel:PerformEntry(entry, keepOpen)
 	local Result = ns.Performer.Result
-	local result = ns.Performer:Emote(entry.token, { fromHardwareEvent = true })
-	if result == Result.OK then
-		if ns.db.settings.closeAfterPerform and not keepOpen then
-			self:Close()
-		else
-			self:Refresh(true)
-		end
-	elseif result == Result.RESTRICTED then
-		ns.Print(L.EMOTE_RESTRICTED:format(entry.name))
+	local result = ns.Performer:EmoteWithFeedback(entry, { fromHardwareEvent = true })
+	if result == Result.OK and ns.db.settings.closeAfterPerform and not keepOpen then
+		self:Close()
+	elseif result == Result.OK or result == Result.RESTRICTED then
 		self:Refresh(true)
-	elseif result == Result.ERROR then
-		ns.Print(L.EMOTE_FAILED:format(entry.name))
 	end
 end
 

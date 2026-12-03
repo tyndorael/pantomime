@@ -91,6 +91,17 @@ function Performer:Emote(token, opts)
 	return Result.OK, ret
 end
 
+--- Emote(entry.token) plus a chat line when the game refuses it or it errors. For player actions.
+function Performer:EmoteWithFeedback(entry, opts)
+	local result, raw = self:Emote(entry.token, opts)
+	if result == Result.RESTRICTED then
+		ns.Print(L.EMOTE_RESTRICTED:format(entry.name))
+	elseif result == Result.ERROR then
+		ns.Print(L.EMOTE_FAILED:format(entry.name))
+	end
+	return result, raw
+end
+
 --- Sends one /e line. Outside instances the client requires a hardware event, so callers must pass
 --- opts.fromHardwareEvent = true from inside the click/key handler that triggered it.
 --- opts.diagnostic: /panto test only; skips the guard so the test can observe what the client does.
