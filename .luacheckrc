@@ -42,17 +42,29 @@ read_globals = {
 	"tremove",
 	"wipe",
 	"format",
+	"date",
 	-- Client info
 	"GetBuildInfo",
 	"GetLocale",
+	"GetTime",
 	"WOW_PROJECT_ID",
 	"C_AddOns",
+	"C_Timer",
+	"IsInInstance",
+	"InCombatLockdown",
+	"IsShiftKeyDown",
+	-- Units
+	"UnitName",
+	"UnitExists",
+	"UnitFactionGroup",
+	"Ambiguate",
 	-- Frames / UI
 	"CreateFrame",
 	"UIParent",
 	"UISpecialFrames",
 	"GetCursorPosition",
 	"ButtonFrameTemplate_HideButtonBar",
+	"ButtonFrameTemplate_HidePortrait",
 	"GameTooltip",
 	"GameTooltip_SetTitle",
 	"GameTooltip_AddInstructionLine",
@@ -60,9 +72,20 @@ read_globals = {
 	"CreateColor",
 	"PlaySound",
 	"SOUNDKIT",
-	-- Emotes / chat (Phase 1)
+	"MenuUtil",
+	"CreateDataProvider",
+	"CreateScrollBoxListLinearView",
+	"ScrollUtil",
+	"ScrollBoxListMixin",
+	"ScrollBoxConstants",
+	-- Emotes / chat
 	"MAXEMOTEINDEX",
+	"EmoteList",
+	"TextEmoteSpeechList",
+	"hash_EmoteTokenList",
+	"DoEmote", -- only checked for existence by /panto debug; removed in 12.0.0, never call it
 	"C_ChatInfo",
+	"ChatFrameUtil",
 }
 
 files["tests/**/*_spec.lua"] = { std = "+busted" }

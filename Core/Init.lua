@@ -21,9 +21,11 @@ ns.DB_DEFAULTS = {
 		scale = 1,
 		chatButton = true,
 		floatingButton = false,
+		lastTab = "FAVORITES",
 	},
 	panel = {
 		-- point = { point, relativePoint, x, y }, width, height (filled when the player moves/resizes)
+		collapsed = {}, -- category id -> true when folded in the "All" tab
 	},
 	favorites = { "WAVE", "BOW", "DANCE", "CHEER", "THANK", "LAUGH", "SALUTE", "SIT", "HELLO", "BYE" },
 	wheels = {},

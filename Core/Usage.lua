@@ -1,0 +1,71 @@
+-- Recent emotes and usage counts (per character, PantomimeCharDB).
+-- PURE MODULE: functions take the DB table explicitly so they can be tested without the client.
+local _, ns = ...
+
+local Usage = {}
+ns.Usage = Usage
+
+Usage.MAX_RECENT = 20
+
+--- Records one successful use of `token`: moves it to the front of the recents and bumps its count.
+function Usage.Record(charDB, token, maxRecent)
+	maxRecent = maxRecent or Usage.MAX_RECENT
+	charDB.recent = charDB.recent or {}
+	charDB.usage = charDB.usage or {}
+
+	local recent = charDB.recent
+	for i = #recent, 1, -1 do
+		if recent[i] == token then
+			table.remove(recent, i)
+		end
+	end
+	table.insert(recent, 1, token)
+	for i = #recent, maxRecent + 1, -1 do
+		recent[i] = nil
+	end
+
+	charDB.usage[token] = (tonumber(charDB.usage[token]) or 0) + 1
+end
+
+function Usage.GetCount(charDB, token)
+	return charDB.usage and tonumber(charDB.usage[token]) or 0
+end
+
+--- Favorites are an ordered list of tokens (PantomimeDB.favorites).
+function Usage.IsFavorite(db, token)
+	for _, favorite in ipairs(db.favorites or {}) do
+		if favorite == token then
+			return true
+		end
+	end
+	return false
+end
+
+function Usage.SetFavorite(db, token, isFavorite)
+	db.favorites = db.favorites or {}
+	local favorites = db.favorites
+	for i = #favorites, 1, -1 do
+		if favorites[i] == token then
+			table.remove(favorites, i)
+		end
+	end
+	if isFavorite then
+		favorites[#favorites + 1] = token
+	end
+end
+
+--- Moves a favorite by `delta` positions (-1 up, +1 down). Returns true when it moved.
+function Usage.MoveFavorite(db, token, delta)
+	local favorites = db.favorites or {}
+	for i, favorite in ipairs(favorites) do
+		if favorite == token then
+			local target = i + delta
+			if target < 1 or target > #favorites then
+				return false
+			end
+			favorites[i], favorites[target] = favorites[target], favorites[i]
+			return true
+		end
+	end
+	return false
+end

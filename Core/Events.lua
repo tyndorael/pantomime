@@ -83,7 +83,11 @@ Events:On("ADDON_LOADED", OnAddonLoaded)
 
 local function OnPlayerLogin()
 	Events:Off("PLAYER_LOGIN", OnPlayerLogin)
-	-- Phase 1: build the emote catalog here (once per session).
+	-- The catalog is built once per session from the client's own emote globals.
+	ns.catalog = ns.Catalog.Build(_G, {
+		faction = UnitFactionGroup("player"),
+		categories = ns.Data.Categories,
+	})
 	Events:Fire("PANTOMIME_READY")
 end
 Events:On("PLAYER_LOGIN", OnPlayerLogin)

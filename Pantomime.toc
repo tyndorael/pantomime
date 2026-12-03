@@ -27,6 +27,15 @@ Locales\frFR.lua
 Core\Init.lua
 Core\Events.lua
 
+Data\Categories.lua
+
+Core\Catalog.lua
+Core\Usage.lua
+Core\Performer.lua
+Core\Diagnostics.lua
+
+UI\EmoteButton.lua
 UI\Panel.lua
+UI\TestPanel.lua
 
 Core\Commands.lua

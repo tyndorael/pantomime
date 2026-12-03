@@ -100,13 +100,25 @@ when a `Camelot/` override exists, it is what Forever runs.
 ```
 Pantomime.toc  Bindings.xml (Phase 2)
 Locales/   enUS.lua (base) + esES esMX ptBR deDE frFR (override only when GetLocale() matches)
-Core/      Init.lua (ns, DB defaults/migrations)  Events.lua (dispatcher + lifecycle)
-           Commands.lua (slash + Addon Compartment)  Catalog/Performer/Custom/Sequence/Usage (later)
-UI/        Panel.lua (+ Tabs, EmoteButton, Wheel, Preview, Editor, ChatButton, Settings, Bindings)
-Data/      Categories, EmoteFlags (generated), Icons — enrichment only
-Tools/     gen_emote_flags.lua
-tests/     busted specs (*_spec.lua)
+Core/      Init.lua (ns, DB defaults/migrations)  Events.lua (dispatcher + lifecycle, builds the catalog)
+           Catalog.lua (pure)  Usage.lua (pure: recents, counts, favorites)  Performer.lua (chat gateway)
+           Diagnostics.lua (/panto debug, /panto test)  Commands.lua (slash + Addon Compartment)
+           Custom/Sequence (Phase 3)
+UI/        Panel.lua  EmoteButton.lua (rows)  TestPanel.lua (+ Wheel, Preview, Editor, ChatButton, Settings…)
+Data/      Categories.lua, EmoteFlags (generated, Phase 4), Icons — enrichment only
+Tools/     gen_emote_flags.lua (Phase 4), syntax_check.lua
+tests/     busted specs (*_spec.lua); fixtures/forever_tokens.lua = real token list of the forever build
 ```
+
+## Open questions (decided by the in-game `/panto test`)
+
+- `C_ChatInfo.PerformEmote` return: we follow Blizzard's chat code (`true` = restricted) behind
+  `ns.PERFORM_EMOTE_RETURNS_RESTRICTED`. Restricted tokens are only recorded/dimmed, **not hidden**,
+  until the test confirms the meaning.
+- Whether `PerformEmote` / `SendChatMessage("EMOTE")` work from `C_Timer`, in combat and in instances
+  decides animation sequences (Phase 3) and wheels in combat (Phase 2).
+- Atlases `friendslist-favorite` and `voicechat-icon-speaker` come from the forever UI source but are
+  not yet seen in game.
 
 ## Tooling
 
