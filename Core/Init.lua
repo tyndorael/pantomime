@@ -3,7 +3,8 @@
 local addonName, ns = ...
 
 ns.addonName = addonName
-ns.ICON = "Interface\\Icons\\Ability_Rogue_Disguise" -- TODO(verify): same icon as the TOC IconTexture
+-- Same file as the TOC IconTexture (Media/Textures/LogoIcon.tga, made by Tools/gen_media.js).
+ns.ICON = "Interface\\AddOns\\" .. addonName .. "\\Media\\Textures\\LogoIcon"
 
 -- Bump when the shape of PantomimeDB changes and add a matching entry to MIGRATIONS.
 ns.DB_VERSION = 2

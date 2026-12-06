@@ -21,3 +21,7 @@ format with `stylua .`.
 ## License
 
 [MIT](LICENSE)
+
+Bundled fonts in `Media/Fonts` are under the SIL Open Font License 1.1 (license files next to them):
+[Inter](https://github.com/rsms/inter), [Space Grotesk](https://github.com/floriankarsten/space-grotesk)
+and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono).

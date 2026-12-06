@@ -73,6 +73,7 @@ read_globals = {
 	"GameTooltip_AddInstructionLine",
 	"DEFAULT_CHAT_FRAME",
 	"CreateColor",
+	"GameFontHighlight",
 	"PlaySound",
 	"SOUNDKIT",
 	"MenuUtil",

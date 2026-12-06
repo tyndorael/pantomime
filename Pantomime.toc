@@ -9,12 +9,12 @@
 ## X-Website: https://github.com/tyndorael/pantomime
 ## SavedVariables: PantomimeDB
 ## SavedVariablesPerCharacter: PantomimeCharDB
-## IconTexture: Interface\Icons\Ability_Rogue_Disguise
+## IconTexture: Interface\AddOns\Pantomime\Media\Textures\LogoIcon
 ## AddonCompartmentFunc: Pantomime_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: Pantomime_OnAddonCompartmentEnter
 ## AddonCompartmentFuncOnLeave: Pantomime_OnAddonCompartmentLeave
 # Interface 16001 confirmed in game (Forever 1.60.1, build 71139).
-# TODO(verify): IconTexture path renders in the Forever Addon Compartment
+# TODO(verify): the TGA IconTexture renders in the Forever Addon Compartment
 # Release (Phase 5): add "## X-Curse-Project-ID:" and "## X-Wago-ID:" once the projects exist.
 
 Locales\enUS.lua
@@ -36,10 +36,12 @@ Core\Performer.lua
 Core\Diagnostics.lua
 
 # Bindings.xml (addon root) is loaded by the client automatically; UI\Bindings.lua sets its labels.
+UI\Theme.lua
 UI\Bindings.lua
 UI\EmoteButton.lua
 UI\Panel.lua
 UI\Wheel.lua
+UI\WheelEditor.lua
 UI\ChatButton.lua
 UI\TestPanel.lua
 

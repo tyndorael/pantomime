@@ -76,6 +76,36 @@ function Wheels.Remove(wheel, token)
 	return removed
 end
 
+--- Puts `token` in `slot`. If the token already sits in another visible slot, the two slots swap,
+-- so a token never shows twice. Returns the token that was in `slot` before (or nil).
+function Wheels.SetSlot(wheel, slot, token)
+	local previous = wheel.slots[slot]
+	local existing = Wheels.Find(wheel, token)
+	if existing and existing ~= slot then
+		wheel.slots[existing] = previous
+	end
+	wheel.slots[slot] = token
+	return previous
+end
+
+--- Empties one slot. Returns the token it held (or nil).
+function Wheels.ClearSlot(wheel, slot)
+	local previous = wheel.slots[slot]
+	wheel.slots[slot] = nil
+	return previous
+end
+
+--- First empty slot after `slot`, going clockwise and wrapping around; nil when every slot is filled.
+function Wheels.NextEmptySlot(wheel, slot)
+	for step = 1, wheel.size do
+		local candidate = (slot + step - 1) % wheel.size + 1
+		if not wheel.slots[candidate] then
+			return candidate
+		end
+	end
+	return nil
+end
+
 --- Changes the slot count. Tokens beyond the new size are kept but not shown, so growing back restores them.
 function Wheels.SetSize(wheel, size)
 	wheel.size = ClampSize(size)

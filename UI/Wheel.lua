@@ -1,30 +1,23 @@
--- Radial emote wheel, drawn with masked textures (no libraries).
+-- Radial emote wheel, drawn with the theme textures (no libraries).
 -- Hold mode: holding the binding shows the wheel at the cursor; aim at a slot and release to perform.
 -- Click mode ("click to confirm" setting, /panto wheel, chat button): left-click performs, right-click/ESC cancel.
 -- The frame is not secure, so it can show in combat. OnUpdate runs only while the wheel is shown.
 local _, ns = ...
 local L = ns.L
+local Theme = ns.Theme
+local COLOR = Theme.COLOR
 
 local Wheel = {}
 ns.Wheel = Wheel
 
 local FRAME_NAME = "PantomimeWheelFrame"
-local CIRCLE_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask" -- used the same way by Blizzard's UI
 local RADIUS = 122
 local SLOT_SIZE = 68
 local CENTER_SIZE = 112
 local DEADZONE = 42
 local FRAME_SIZE = (RADIUS + SLOT_SIZE / 2) * 2 + 12
 
-local COLORS = {
-	ring = { 0.45, 0.38, 0.22, 0.9 },
-	ringHighlight = { 1, 0.82, 0, 1 },
-	fill = { 0, 0, 0, 0.78 },
-	fillHighlight = { 0.22, 0.17, 0.02, 0.92 },
-	fillEmpty = { 0, 0, 0, 0.35 },
-	backdrop = { 0, 0, 0, 0.3 },
-	center = { 0.04, 0.04, 0.04, 0.9 },
-}
+local SLOT_RADIUS = 16 -- rounded square corners
 
 local frame
 local state = {
@@ -34,28 +27,12 @@ local state = {
 	highlighted = nil, -- slot under the cursor
 }
 
-local function SetColor(texture, color)
-	texture:SetColorTexture(color[1], color[2], color[3], color[4])
-end
-
-local function CreateCircle(parent, size, layer, subLevel, color)
-	local texture = parent:CreateTexture(nil, layer, nil, subLevel)
-	texture:SetSize(size, size)
-	texture:SetPoint("CENTER")
-	SetColor(texture, color)
-	local mask = parent:CreateMaskTexture()
-	mask:SetTexture(CIRCLE_MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-	mask:SetAllPoints(texture)
-	texture:AddMaskTexture(mask)
-	return texture
-end
-
 local function CreateSlot(parent)
 	local slot = CreateFrame("Frame", nil, parent)
 	slot:SetSize(SLOT_SIZE, SLOT_SIZE)
-	slot.Ring = CreateCircle(slot, SLOT_SIZE, "BACKGROUND", 0, COLORS.ring)
-	slot.Fill = CreateCircle(slot, SLOT_SIZE - 6, "BACKGROUND", 1, COLORS.fill)
-	local label = slot:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	slot.Fill = Theme.CreateRounded(slot, "BACKGROUND", 0, SLOT_RADIUS, COLOR.surface)
+	slot.Border = Theme.CreateRounded(slot, "BACKGROUND", 1, SLOT_RADIUS, COLOR.line, 1, true)
+	local label = Theme.CreateText(slot, "bold", 12)
 	label:SetPoint("CENTER")
 	label:SetWidth(SLOT_SIZE - 10)
 	label:SetJustifyH("CENTER")
@@ -63,16 +40,26 @@ local function CreateSlot(parent)
 	return slot
 end
 
+--- Highlighted slot: solid mint with dark text. Filled: slate. Empty: faint outline only.
+local function PaintSlot(slot, isHighlighted)
+	if slot.token and isHighlighted then
+		Theme.SetColor(slot.Fill, COLOR.accent)
+		Theme.SetColor(slot.Border, COLOR.accent)
+		Theme.SetTextColor(slot.Label, COLOR.ground)
+	elseif slot.token then
+		Theme.SetColor(slot.Fill, COLOR.surface, 0.95)
+		Theme.SetColor(slot.Border, COLOR.line)
+		Theme.SetTextColor(slot.Label, COLOR.text)
+	else
+		Theme.SetColor(slot.Fill, COLOR.ground, 0.35)
+		Theme.SetColor(slot.Border, isHighlighted and COLOR.muted or COLOR.line, 0.6)
+		Theme.SetTextColor(slot.Label, COLOR.muted)
+	end
+end
+
 local function UpdateHighlight()
 	for index = 1, state.size do
-		local slot = frame.slots[index]
-		local isHighlighted = index == state.highlighted
-		SetColor(slot.Ring, isHighlighted and COLORS.ringHighlight or COLORS.ring)
-		if slot.token then
-			SetColor(slot.Fill, isHighlighted and COLORS.fillHighlight or COLORS.fill)
-		else
-			SetColor(slot.Fill, COLORS.fillEmpty)
-		end
+		PaintSlot(frame.slots[index], index == state.highlighted)
 	end
 	local slot = state.highlighted and frame.slots[state.highlighted]
 	frame.EmoteName:SetText(slot and slot.entry and slot.entry.name or "")
@@ -80,10 +67,10 @@ end
 
 local function UpdateTarget()
 	if UnitExists("target") then
-		frame.Target:SetFontObject("GameFontHighlightSmall")
+		Theme.SetTextColor(frame.Target, COLOR.text)
 		frame.Target:SetText(UnitName("target"))
 	else
-		frame.Target:SetFontObject("GameFontDisableSmall")
+		Theme.SetTextColor(frame.Target, COLOR.muted)
 		frame.Target:SetText(L.NO_TARGET)
 	end
 end
@@ -107,7 +94,6 @@ local function Layout(wheelData)
 			local entry = token and ns.catalog and ns.catalog.byToken[token]
 			slot.token = entry and token or nil
 			slot.entry = entry
-			slot.Label:SetFontObject(entry and "GameFontHighlightSmall" or "GameFontDisableSmall")
 			slot.Label:SetText(entry and entry.name or "")
 			if entry then
 				filled = filled + 1
@@ -159,27 +145,31 @@ local function Create()
 	f:SetFrameStrata("DIALOG")
 	f:SetClampedToScreen(true)
 
-	f.Backdrop = CreateCircle(f, FRAME_SIZE - 8, "BACKGROUND", -8, COLORS.backdrop)
-	f.Center = CreateCircle(f, CENTER_SIZE, "BORDER", 0, COLORS.center)
+	-- Translucent backdrop disc; the opaque center gets a 1 px ring (a line-colored disc 2 px wider).
+	Theme.CreateCircle(f, FRAME_SIZE - 8, "BACKGROUND", -8, COLOR.surface, 0.72)
+	Theme.CreateCircle(f, CENTER_SIZE + 2, "BORDER", 0, COLOR.line)
+	Theme.CreateCircle(f, CENTER_SIZE, "BORDER", 1, COLOR.ground)
 
-	local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-	title:SetPoint("CENTER", 0, 32)
+	local title = Theme.CreateText(f, "mono", 10, COLOR.muted)
+	title:SetPoint("CENTER", 0, 30)
 	f.Title = title
 
-	local emoteName = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+	local emoteName = Theme.CreateText(f, "display", 18, COLOR.accent)
 	emoteName:SetPoint("CENTER", 0, 6)
 	emoteName:SetWidth(CENTER_SIZE - 12)
 	emoteName:SetWordWrap(false)
 	f.EmoteName = emoteName
 
-	local target = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	target:SetPoint("CENTER", 0, -24)
+	local target = Theme.CreateText(f, "body", 11, COLOR.muted)
+	target:SetPoint("CENTER", 0, -22)
 	target:SetWidth(CENTER_SIZE - 16)
 	target:SetWordWrap(false)
 	f.Target = target
 
-	local hint = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	hint:SetPoint("TOP", f, "BOTTOM", 0, 4)
+	local hint = Theme.CreateText(f, "body", 12, COLOR.text)
+	hint:SetShadowOffset(1, -1)
+	hint:SetShadowColor(0, 0, 0, 1)
+	hint:SetPoint("TOP", f, "BOTTOM", 0, 2)
 	hint:SetWidth(FRAME_SIZE)
 	f.Hint = hint
 
@@ -199,12 +189,20 @@ local function MoveToCursor()
 	frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x / scale, y / scale)
 end
 
+-- Opened from a menu, the panel or a slash command the cursor sits on that UI, often at a screen edge:
+-- show the wheel in the middle of the screen instead.
+local function MoveToScreenCenter()
+	frame:ClearAllPoints()
+	frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+end
+
 function Wheel:IsOpen(index)
 	return frame ~= nil and frame:IsShown() and (index == nil or state.index == index)
 end
 
---- Shows wheel `index` centered on the cursor. mode: "hold" (release performs) or "click".
-function Wheel:Open(index, mode)
+--- Shows wheel `index`. mode: "hold" (release performs) or "click".
+-- atCursor: centered on the cursor (key bindings); otherwise centered on the screen.
+function Wheel:Open(index, mode, atCursor)
 	if not ns.db or not ns.catalog then
 		return
 	end
@@ -225,7 +223,11 @@ function Wheel:Open(index, mode)
 	UpdateTarget()
 	-- In hold mode the mouse stays free for the world; in click mode the wheel takes the clicks.
 	frame:EnableMouse(mode == "click")
-	MoveToCursor()
+	if atCursor then
+		MoveToCursor()
+	else
+		MoveToScreenCenter()
+	end
 	frame:Show()
 	UpdateHighlight()
 	frame:SetScript("OnUpdate", OnUpdate)
@@ -252,14 +254,14 @@ function Wheel:OnKeyDown(index)
 		if self:IsOpen(index) then
 			self:Close()
 		else
-			self:Open(index, "click")
+			self:Open(index, "click", true)
 		end
 		return
 	end
 	if self:IsOpen(index) and state.mode == "hold" then
 		return -- key repeat while held
 	end
-	self:Open(index, "hold")
+	self:Open(index, "hold", true)
 end
 
 function Wheel:OnKeyUp(index)

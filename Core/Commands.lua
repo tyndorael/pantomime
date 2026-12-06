@@ -7,6 +7,7 @@ local function PrintHelp()
 	ns.Print(L.SLASH_HELP_TOGGLE)
 	ns.Print(L.SLASH_HELP_EMOTE)
 	ns.Print(L.SLASH_HELP_WHEEL)
+	ns.Print(L.SLASH_HELP_WHEELS)
 	ns.Print(L.SLASH_HELP_WHEELMODE)
 	ns.Print(L.SLASH_HELP_CHATBUTTON)
 	ns.Print(L.SLASH_HELP_DEBUG)
@@ -26,6 +27,9 @@ local SUBCOMMANDS = {
 		else
 			ns.Print(L.SLASH_WHEEL_USAGE)
 		end
+	end,
+	wheels = function()
+		ns.WheelEditor:Open()
 	end,
 	wheelmode = function()
 		local settings = ns.db.settings

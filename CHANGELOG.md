@@ -24,6 +24,18 @@ All notable changes to this project are documented here. The format follows
 - "Favorite shortcut" right-click submenu; shortcut and wheel lines in emote tooltips.
 - Chat button (left-click: panel, right-click: wheels); `/panto chatbutton` shows or hides it.
 
+### Changed
+
+- New visual identity "Nocturne": slate surfaces, soft corners and a mint accent instead of Blizzard's
+  gold frames. Panel, list rows (keycaps for 1-9, colored icon badges for favorite/animated/voice),
+  segmented tabs, search box, wheel, chat button and Addon Compartment icon all use it.
+- Bundled fonts (OFL): Space Grotesk for titles, Inter for text, JetBrains Mono for commands and keys.
+- Wheel editor: a drawer beside the panel (wheel button in the title bar, "Edit wheels..." in the menus,
+  `/panto wheels`). Pick a wheel and a slot, then click emotes in the list to fill it; right-click a slot
+  to empty it, change the slot count, try the wheel.
+- Wheels opened from a menu, the panel or `/panto wheel` show in the middle of the screen; only the key
+  bindings open them at the cursor.
+
 ### Fixed
 
 - The client placeholder emote "UNUSED" no longer shows up in the list.

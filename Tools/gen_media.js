@@ -1,0 +1,201 @@
+// Generates the theme textures in Media/Textures as uncompressed 32-bit TGA files.
+// Run from the repository root: node Tools/gen_media.js
+// Shapes are white with an alpha mask so the addon tints them with SetVertexColor; only LogoIcon is colored.
+// Rounded rectangles are drawn for 9-slice rendering: the slice margin equals the corner radius.
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+
+const OUT_DIR = path.join(__dirname, "..", "Media", "Textures");
+const SAMPLES = 4; // supersampling per axis
+
+// Geometry -------------------------------------------------------------------------------------------
+
+function roundedRectDistance(px, py, x0, y0, x1, y1, r) {
+	const cx = (x0 + x1) / 2;
+	const cy = (y0 + y1) / 2;
+	const qx = Math.abs(px - cx) - ((x1 - x0) / 2 - r);
+	const qy = Math.abs(py - cy) - ((y1 - y0) / 2 - r);
+	const outside = Math.hypot(Math.max(qx, 0), Math.max(qy, 0));
+	return outside + Math.min(Math.max(qx, qy), 0) - r;
+}
+
+function segmentDistance(px, py, ax, ay, bx, by) {
+	const dx = bx - ax;
+	const dy = by - ay;
+	const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+	return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+
+function insidePolygon(px, py, points) {
+	let inside = false;
+	for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+		const [xi, yi] = points[i];
+		const [xj, yj] = points[j];
+		if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) {
+			inside = !inside;
+		}
+	}
+	return inside;
+}
+
+// Shape predicates in a 24-unit icon space (same coordinates as the design mockups).
+const shapes = {
+	polygon: (points) => (x, y) => insidePolygon(x, y, points),
+	polyline: (points, width) => (x, y) => {
+		for (let i = 1; i < points.length; i++) {
+			const [ax, ay] = points[i - 1];
+			const [bx, by] = points[i];
+			if (segmentDistance(x, y, ax, ay, bx, by) <= width / 2) {
+				return true;
+			}
+		}
+		return false;
+	},
+	ring: (cx, cy, r, width) => (x, y) => Math.abs(Math.hypot(x - cx, y - cy) - r) <= width / 2,
+	disc: (cx, cy, r) => (x, y) => Math.hypot(x - cx, y - cy) <= r,
+	arc: (cx, cy, r, from, to, width) => {
+		const points = [];
+		for (let i = 0; i <= 24; i++) {
+			const a = from + ((to - from) * i) / 24;
+			points.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+		}
+		return shapes.polyline(points, width);
+	},
+	roundedStroke: (x0, y0, x1, y1, r, width) => (x, y) =>
+		Math.abs(roundedRectDistance(x, y, x0, y0, x1, y1, r)) <= width / 2,
+};
+
+const STAR = [
+	[12, 3], [14.6, 8.6], [20.7, 9.2], [16.1, 13.3], [17.4, 19.3],
+	[12, 16.2], [6.6, 19.3], [7.9, 13.3], [3.3, 9.2], [9.4, 8.6],
+];
+
+function scaled(points, factor, cx, cy) {
+	return points.map(([x, y]) => [cx + (x - 12) * factor, cy + (y - 11.5) * factor]);
+}
+
+const ICONS = {
+	Star: [shapes.polygon(STAR)],
+	Speaker: [
+		shapes.polygon([[3.5, 9], [8, 9], [13, 4.5], [13, 19.5], [8, 15], [3.5, 15]]),
+		shapes.arc(13.85, 12, 4, -0.85, 0.85, 2.4),
+		shapes.arc(13.85, 12, 7.5, -0.8, 0.8, 2.2),
+	],
+	Pulse: [shapes.polyline([[2.5, 12], [7, 12], [10, 5], [14, 19], [17, 12], [21.5, 12]], 2.6)],
+	Search: [shapes.ring(10.5, 10.5, 6.5, 2.4), shapes.polyline([[15.5, 15.5], [20.5, 20.5]], 2.8)],
+	Close: [shapes.polyline([[6, 6], [18, 18]], 2.6), shapes.polyline([[18, 6], [6, 18]], 2.6)],
+	Chevron: [shapes.polyline([[9, 5.5], [15.5, 12], [9, 18.5]], 2.8)],
+	Grip: [shapes.polyline([[20, 9], [9, 20]], 2), shapes.polyline([[20, 15], [15, 20]], 2)],
+	// Ring with six spokes, like the radial menu it opens.
+	Wheel: [
+		shapes.ring(12, 12, 8.5, 2.2),
+		shapes.disc(12, 12, 2.4),
+		...[0, 60, 120, 180, 240, 300].map((deg) => {
+			const a = (deg * Math.PI) / 180;
+			return shapes.polyline([[12, 12], [12 + 8.5 * Math.sin(a), 12 - 8.5 * Math.cos(a)]], 1.6);
+		}),
+	],
+	Logo: [shapes.roundedStroke(5, 2.5, 19, 21.5, 3.5, 2.4), shapes.polygon(scaled(STAR, 0.5, 12, 12))],
+};
+
+// Rasterizing ----------------------------------------------------------------------------------------
+
+/** Returns alpha (0..1) per pixel for a coverage test on pixel-space coordinates. */
+function rasterize(size, covers) {
+	const alpha = new Float64Array(size * size);
+	for (let y = 0; y < size; y++) {
+		for (let x = 0; x < size; x++) {
+			let hits = 0;
+			for (let sy = 0; sy < SAMPLES; sy++) {
+				for (let sx = 0; sx < SAMPLES; sx++) {
+					if (covers(x + (sx + 0.5) / SAMPLES, y + (sy + 0.5) / SAMPLES)) {
+						hits++;
+					}
+				}
+			}
+			alpha[y * size + x] = hits / (SAMPLES * SAMPLES);
+		}
+	}
+	return alpha;
+}
+
+function iconCoverage(size, parts) {
+	const scale = 24 / size;
+	return (x, y) => parts.some((covers) => covers(x * scale, y * scale));
+}
+
+/** Writes an uncompressed 32-bit TGA (bottom-left origin). pixel(x, y) returns [r, g, b, a] in 0..255. */
+function writeTga(name, size, pixel) {
+	const header = Buffer.alloc(18);
+	header[2] = 2; // uncompressed true-color
+	header.writeUInt16LE(size, 12);
+	header.writeUInt16LE(size, 14);
+	header[16] = 32;
+	header[17] = 8; // 8 alpha bits, bottom-left origin
+	const body = Buffer.alloc(size * size * 4);
+	for (let row = 0; row < size; row++) {
+		const y = size - 1 - row;
+		for (let x = 0; x < size; x++) {
+			const [r, g, b, a] = pixel(x, y);
+			const offset = (row * size + x) * 4;
+			body[offset] = b;
+			body[offset + 1] = g;
+			body[offset + 2] = r;
+			body[offset + 3] = a;
+		}
+	}
+	fs.writeFileSync(path.join(OUT_DIR, name + ".tga"), Buffer.concat([header, body]));
+}
+
+function writeMask(name, size, alpha) {
+	writeTga(name, size, (x, y) => [255, 255, 255, Math.round(alpha[y * size + x] * 255)]);
+}
+
+// Textures -------------------------------------------------------------------------------------------
+
+fs.mkdirSync(OUT_DIR, { recursive: true });
+
+// Rounded fills and 1 px outlines. Texture size = 4 * radius, slice margins = radius.
+for (const radius of [4, 8, 16]) {
+	const size = radius * 4;
+	const distance = (x, y) => roundedRectDistance(x, y, 0, 0, size, size, radius);
+	writeMask("Round" + radius + "Fill", size, rasterize(size, (x, y) => distance(x, y) <= 0));
+	writeMask("Round" + radius + "Line", size, rasterize(size, (x, y) => distance(x, y) <= 0 && distance(x, y) >= -1));
+}
+
+// Antialiased disc, scaled freely (wheel backdrop, center, dots).
+writeMask("Circle", 128, rasterize(128, (x, y) => Math.hypot(x - 64, y - 64) <= 64));
+
+// Soft drop shadow for 9-slice with margins of 24: a rounded rect inset 20 px, Gaussian falloff outside.
+{
+	const size = 64;
+	const sigma = 7;
+	writeTga("Shadow", size, (x, y) => {
+		const d = roundedRectDistance(x + 0.5, y + 0.5, 20, 20, size - 20, size - 20, 12);
+		const a = d <= 0 ? 1 : Math.exp(-(d * d) / (2 * sigma * sigma));
+		return [0, 0, 0, Math.round(a * 255)];
+	});
+}
+
+for (const [name, parts] of Object.entries(ICONS)) {
+	writeMask(name, 32, rasterize(32, iconCoverage(32, parts)));
+}
+
+// Colored logo for the Addon Compartment: mint card on a slate rounded square.
+{
+	const size = 64;
+	const background = rasterize(size, (x, y) => roundedRectDistance(x, y, 0, 0, size, size, 14) <= 0);
+	const mark = rasterize(size, (x, y) => ICONS.Logo.some((covers) => covers(x * (24 / size), y * (24 / size))));
+	const slate = [0x18, 0x1d, 0x24];
+	const mint = [0x5f, 0xe3, 0xc0];
+	writeTga("LogoIcon", size, (x, y) => {
+		const i = y * size + x;
+		const m = mark[i] * background[i];
+		const rgb = slate.map((c, k) => Math.round(c * (1 - m) + mint[k] * m));
+		return [...rgb, Math.round(background[i] * 255)];
+	});
+}
+
+console.log("Textures written to " + OUT_DIR);

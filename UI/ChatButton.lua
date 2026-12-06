@@ -1,14 +1,15 @@
--- Small round button next to the chat frame (on by default, /panto chatbutton toggles it).
+-- Small themed button next to the chat frame (on by default, /panto chatbutton toggles it).
 -- It sits right above Blizzard's chat menu button, in the same faded button column.
 local _, ns = ...
 local L = ns.L
+local Theme = ns.Theme
+local COLOR = Theme.COLOR
 
 local ChatButton = {}
 ns.ChatButton = ChatButton
 
 local BUTTON_SIZE = 26
-local ICON_SIZE = 20
-local CIRCLE_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
+local ICON_SIZE = 18
 
 local button
 
@@ -20,6 +21,9 @@ local function OpenMenu(owner)
 				ns.Wheel:Open(index, "click")
 			end)
 		end
+		root:CreateButton(L.MENU_EDIT_WHEELS, function()
+			ns.WheelEditor:Open()
+		end)
 		root:CreateDivider()
 		root:CreateButton(L.MENU_HIDE_CHAT_BUTTON, function()
 			ns.db.settings.chatButton = false
@@ -62,21 +66,15 @@ local function Create()
 	end
 	b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
-	local mask = b:CreateMaskTexture()
-	mask:SetTexture(CIRCLE_MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-
-	local icon = b:CreateTexture(nil, "ARTWORK")
-	icon:SetSize(ICON_SIZE, ICON_SIZE)
-	icon:SetPoint("CENTER")
-	icon:SetTexture(ns.ICON)
-	mask:SetAllPoints(icon)
-	icon:AddMaskTexture(mask)
-	b.Icon = icon
-
+	Theme.CreateBox(b, 8, COLOR.surface, COLOR.accent)
 	local highlight = b:CreateTexture(nil, "HIGHLIGHT")
-	highlight:SetAllPoints(icon)
-	highlight:SetColorTexture(1, 1, 1, 0.25)
-	highlight:AddMaskTexture(mask)
+	Theme.SetRounded(highlight, 8)
+	Theme.SetColor(highlight, COLOR.accent, 0.15)
+	highlight:SetAllPoints()
+
+	local icon = Theme.CreateIcon(b, "Logo", ICON_SIZE, COLOR.accent)
+	icon:SetPoint("CENTER")
+	b.Icon = icon
 
 	b:SetScript("OnClick", OnClick)
 	b:SetScript("OnEnter", OnEnter)

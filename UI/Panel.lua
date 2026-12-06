@@ -6,13 +6,18 @@
 --   1-9 perform the numbered visible rows (emote names never contain digits) | ESC closes.
 local _, ns = ...
 local L = ns.L
+local Theme = ns.Theme
+local COLOR = Theme.COLOR
 
 local Panel = {}
 ns.Panel = Panel
 
 local FRAME_NAME = "PantomimeFrame"
-local DEFAULT_WIDTH, DEFAULT_HEIGHT = 460, 520
-local MIN_WIDTH, MIN_HEIGHT = 400, 360
+local DEFAULT_WIDTH, DEFAULT_HEIGHT = 460, 560
+local MIN_WIDTH, MIN_HEIGHT = 400, 380
+local PAD = 14 -- inner margin
+local TITLE_HEIGHT = 50
+local FOOTER_HEIGHT = 32
 local MAX_WIDTH, MAX_HEIGHT = 800, 1000
 local MAX_HOTKEYS = 9
 
@@ -174,7 +179,7 @@ local function UpdateHotkeys()
 	box:ForEachFrame(function(button)
 		local data = button.data
 		if data and data.kind == "emote" then
-			button.Hotkey:SetText("")
+			ns.EmoteButton.SetHotkey(button, nil)
 			local rowTop, rowBottom = button:GetTop(), button:GetBottom()
 			if top and rowTop and rowTop <= top + 1 and rowBottom >= bottom - 1 then
 				visible[#visible + 1] = button
@@ -185,7 +190,7 @@ local function UpdateHotkeys()
 		return a.data.rowIndex < b.data.rowIndex
 	end)
 	for i = 1, math.min(MAX_HOTKEYS, #visible) do
-		visible[i].Hotkey:SetText(i)
+		ns.EmoteButton.SetHotkey(visible[i], i)
 		state.hotkeys[i] = visible[i].data.entry
 	end
 end
@@ -203,10 +208,10 @@ local function UpdateTarget()
 		return
 	end
 	if UnitExists("target") then
-		frame.TargetName:SetFontObject("GameFontHighlightSmall")
+		Theme.SetTextColor(frame.TargetName, COLOR.text)
 		frame.TargetName:SetText(UnitName("target"))
 	else
-		frame.TargetName:SetFontObject("GameFontDisableSmall")
+		Theme.SetTextColor(frame.TargetName, COLOR.muted)
 		frame.TargetName:SetText(L.NO_TARGET)
 	end
 end
@@ -269,6 +274,10 @@ local function AddWheelsMenu(root, entry)
 			end
 		end)
 	end
+	submenu:CreateDivider()
+	submenu:CreateButton(L.MENU_EDIT_WHEELS, function()
+		ns.WheelEditor:Open()
+	end)
 end
 
 local function OpenContextMenu(owner, entry)
@@ -365,41 +374,155 @@ local function OnHide(self)
 	PlaySound(SOUNDKIT.IG_CHARACTER_INFO_CLOSE)
 	self.SearchBox:ClearFocus()
 	GameTooltip:Hide()
+	-- The editor changes what a click does; never leave it silently on for the next time.
+	ns.WheelEditor:Close()
 end
 
-local function CreateSearchBox(f)
-	local search = CreateFrame("EditBox", nil, f, "SearchBoxTemplate")
-	search:SetSize(190, 20)
-	search:SetPoint("TOPLEFT", f, "TOPLEFT", 70, -33)
-	search:HookScript("OnTextChanged", OnSearchTextChanged)
-	search:SetScript("OnEnterPressed", OnSearchEnterPressed)
-	search:SetScript("OnEscapePressed", OnSearchEscapePressed)
-	search:SetScript("OnArrowPressed", OnSearchArrowPressed)
-	f.SearchBox = search
+local function CreateTitleBar(f)
+	local badge = CreateFrame("Frame", nil, f)
+	badge:SetSize(26, 26)
+	badge:SetPoint("TOPLEFT", PAD, -12)
+	Theme.CreateRounded(badge, "ARTWORK", 0, 8, COLOR.accent)
+	local logo = Theme.CreateIcon(badge, "Logo", 18, COLOR.ground, "OVERLAY")
+	logo:SetPoint("CENTER")
+
+	local title = Theme.CreateText(f, "display", 16)
+	title:SetPoint("LEFT", badge, "RIGHT", 10, 0)
+	title:SetText(L.ADDON_TITLE)
+
+	local close = Theme.CreateIconButton(f, "Close", 26, 14)
+	close:SetPoint("TOPRIGHT", -12, -12)
+	close:SetScript("OnClick", function()
+		Panel:Close()
+	end)
+
+	-- Opens the wheel editor drawer. The icon stays mint while the editor is open.
+	local wheels = Theme.CreateIconButton(f, "Wheel", 26, 16)
+	wheels:SetPoint("RIGHT", close, "LEFT", -6, 0)
+	wheels:SetScript("OnClick", function()
+		ns.WheelEditor:Toggle()
+	end)
+	wheels:HookScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+		GameTooltip_SetTitle(GameTooltip, L.WHEEL_EDITOR_TITLE)
+		GameTooltip_AddInstructionLine(GameTooltip, L.WHEEL_EDITOR_BUTTON_TOOLTIP)
+		GameTooltip:Show()
+	end)
+	wheels:HookScript("OnLeave", function(self)
+		GameTooltip:Hide()
+		Panel:UpdateWheelsButton()
+	end)
+	f.WheelsButton = wheels
+
+	local divider = f:CreateTexture(nil, "ARTWORK")
+	divider:SetHeight(1)
+	divider:SetPoint("TOPLEFT", 1, -TITLE_HEIGHT)
+	divider:SetPoint("TOPRIGHT", -1, -TITLE_HEIGHT)
+	divider:SetColorTexture(COLOR.line:GetRGBA())
 end
 
 local function CreateTargetHeader(f)
-	local name = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-	name:SetPoint("TOPRIGHT", f, "TOPRIGHT", -14, -38)
-	name:SetJustifyH("RIGHT")
-	name:SetWordWrap(false)
-	name:SetWidth(120)
-	f.TargetName = name
+	local dot = Theme.CreateCircle(f, 7, "ARTWORK", 0, COLOR.voice)
+	dot:ClearAllPoints()
+	dot:SetPoint("TOPLEFT", PAD + 1, -TITLE_HEIGHT - 15)
 
-	local label = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-	label:SetPoint("RIGHT", name, "LEFT", -4, 0)
+	local label = Theme.CreateText(f, "body", 12, COLOR.muted)
+	label:SetPoint("LEFT", dot, "RIGHT", 8, 0)
 	label:SetText(L.TARGET_LABEL)
 	f.TargetLabel = label
+
+	local name = Theme.CreateText(f, "bold", 12)
+	name:SetPoint("LEFT", label, "RIGHT", 6, 0)
+	name:SetPoint("RIGHT", f, "RIGHT", -PAD, 0)
+	name:SetJustifyH("LEFT")
+	name:SetWordWrap(false)
+	f.TargetName = name
+end
+
+local function UpdateSearchVisuals(search)
+	local hasText = (search:GetText() or "") ~= ""
+	search.Instructions:SetShown(not hasText)
+	search.ClearButton:SetShown(hasText)
+	local focused = search:HasFocus()
+	Theme.SetColor(search.Border, focused and COLOR.accent or COLOR.line)
+end
+
+local function CreateSearchBox(f)
+	local search = CreateFrame("EditBox", nil, f)
+	search:SetHeight(34)
+	search:SetPoint("TOPLEFT", PAD, -TITLE_HEIGHT - 32)
+	search:SetPoint("TOPRIGHT", -PAD, -TITLE_HEIGHT - 32)
+	search:SetAutoFocus(false)
+	search:SetMaxLetters(40)
+	search:SetTextInsets(34, 34, 0, 0)
+	Theme.SetFont(search, "body", 13)
+	search:SetTextColor(COLOR.text:GetRGB())
+	local fill, border = Theme.CreateBox(search, 8, COLOR.ground, COLOR.line)
+	search.Fill = fill
+	search.Border = border
+
+	local icon = Theme.CreateIcon(search, "Search", 16, COLOR.muted)
+	icon:SetPoint("LEFT", 11, 0)
+
+	local instructions = Theme.CreateText(search, "body", 13, COLOR.muted)
+	instructions:SetPoint("LEFT", 34, 0)
+	instructions:SetPoint("RIGHT", -34, 0)
+	instructions:SetJustifyH("LEFT")
+	instructions:SetWordWrap(false)
+	instructions:SetText(L.SEARCH_PLACEHOLDER)
+	search.Instructions = instructions
+
+	local clear = Theme.CreateIconButton(search, "Close", 22, 12)
+	clear:SetPoint("RIGHT", -6, 0)
+	clear:SetScript("OnClick", function()
+		search:SetText("")
+		search:SetFocus()
+	end)
+	search.ClearButton = clear
+
+	search:SetScript("OnTextChanged", function(self, userInput)
+		OnSearchTextChanged(self, userInput)
+		UpdateSearchVisuals(self)
+	end)
+	search:SetScript("OnEditFocusGained", UpdateSearchVisuals)
+	search:SetScript("OnEditFocusLost", UpdateSearchVisuals)
+	search:SetScript("OnEnterPressed", OnSearchEnterPressed)
+	search:SetScript("OnEscapePressed", OnSearchEscapePressed)
+	search:SetScript("OnArrowPressed", OnSearchArrowPressed)
+	UpdateSearchVisuals(search)
+	f.SearchBox = search
+end
+
+local function UpdateTabs()
+	frame.TabTrack:SetSelected(TAB_INDEX[state.tab])
+end
+
+local function CreateTabs(f)
+	local labels = {}
+	for index, tab in ipairs(TABS) do
+		labels[index] = L[tab.label]
+	end
+	local track = Theme.CreateSegmented(f, labels, function(index)
+		Panel:SelectTab(TABS[index].id)
+	end)
+	track:SetPoint("TOPLEFT", f.SearchBox, "BOTTOMLEFT", 0, -10)
+	track:SetPoint("TOPRIGHT", f.SearchBox, "BOTTOMRIGHT", 0, -10)
+	f.TabTrack = track
 end
 
 local function CreateList(f)
-	local scrollBox = CreateFrame("Frame", nil, f.Inset, "WowScrollBoxList")
-	scrollBox:SetPoint("TOPLEFT", 4, -4)
-	scrollBox:SetPoint("BOTTOMRIGHT", -18, 4)
+	local area = CreateFrame("Frame", nil, f)
+	area:SetPoint("TOPLEFT", f.TabTrack, "BOTTOMLEFT", 0, -10)
+	area:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -PAD + 4, FOOTER_HEIGHT)
+	f.ListArea = area
 
-	local scrollBar = CreateFrame("EventFrame", nil, f.Inset, "MinimalScrollBar")
-	scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 6, -2)
-	scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 6, 14)
+	local scrollBox = CreateFrame("Frame", nil, area, "WowScrollBoxList")
+	scrollBox:SetPoint("TOPLEFT")
+	scrollBox:SetPoint("BOTTOMRIGHT", -14, 0)
+
+	local scrollBar = CreateFrame("EventFrame", nil, area, "MinimalScrollBar")
+	scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 4, 0)
+	scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 4, 0)
 
 	local view = CreateScrollBoxListLinearView()
 	view:SetElementExtent(ns.EmoteButton.ROW_HEIGHT)
@@ -411,10 +534,11 @@ local function CreateList(f)
 		scrollBox:RegisterCallback(event, UpdateHotkeys, Panel)
 	end
 
-	local empty = f.Inset:CreateFontString(nil, "OVERLAY", "GameFontDisable")
-	empty:SetPoint("TOPLEFT", 20, -40)
-	empty:SetPoint("TOPRIGHT", -20, -40)
+	local empty = Theme.CreateText(area, "body", 13, COLOR.muted)
+	empty:SetPoint("TOPLEFT", 20, -36)
+	empty:SetPoint("TOPRIGHT", -20, -36)
 	empty:SetJustifyH("CENTER")
+	empty:SetSpacing(4)
 	empty:Hide()
 
 	f.ScrollBox = scrollBox
@@ -422,27 +546,28 @@ local function CreateList(f)
 	f.EmptyText = empty
 end
 
-local function CreateTabs(f)
-	local tabSystem = CreateFrame("Frame", nil, f, "TabSystemTemplate")
-	tabSystem:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 22, 2)
-	tabSystem:SetTabSelectedCallback(function(tabID)
-		Panel:SelectTab(TABS[tabID].id)
-		return false -- let the tab system draw the selection
-	end)
-	for _, tab in ipairs(TABS) do
-		tabSystem:AddTab(L[tab.label])
-	end
-	f.TabSystem = tabSystem
+local function CreateFooter(f)
+	local hint = Theme.CreateText(f, "body", 11, COLOR.muted)
+	hint:SetPoint("BOTTOMLEFT", PAD, 11)
+	hint:SetPoint("BOTTOMRIGHT", -30, 11)
+	hint:SetJustifyH("LEFT")
+	hint:SetWordWrap(false)
+	hint:SetText(L.PANEL_HINT)
 end
 
 local function CreateResizeGrip(f)
 	local grip = CreateFrame("Button", nil, f)
-	grip:SetSize(16, 16)
-	grip:SetPoint("BOTTOMRIGHT", -3, 3)
+	grip:SetSize(18, 18)
+	grip:SetPoint("BOTTOMRIGHT", -5, 5)
 	grip:SetFrameLevel(f:GetFrameLevel() + 10)
-	grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
-	grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
-	grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+	local icon = Theme.CreateIcon(grip, "Grip", 16, COLOR.line)
+	icon:SetPoint("CENTER")
+	grip:SetScript("OnEnter", function()
+		Theme.SetColor(icon, COLOR.muted)
+	end)
+	grip:SetScript("OnLeave", function()
+		Theme.SetColor(icon, COLOR.line)
+	end)
 	grip:SetScript("OnMouseDown", function()
 		f:StartSizing("BOTTOMRIGHT")
 	end)
@@ -454,7 +579,7 @@ local function CreateResizeGrip(f)
 end
 
 local function Create()
-	local f = CreateFrame("Frame", FRAME_NAME, UIParent, "ButtonFrameTemplate")
+	local f = CreateFrame("Frame", FRAME_NAME, UIParent)
 	f:Hide()
 	f:SetToplevel(true)
 	f:SetClampedToScreen(true)
@@ -468,21 +593,15 @@ local function Create()
 	f:SetScript("OnDragStart", OnDragStart)
 	f:SetScript("OnDragStop", OnDragStop)
 
-	-- The template's close button calls HideUIPanel, which does nothing in combat for addon frames.
-	-- UIPanelCloseButton_OnClick honors onCloseCallback: hide ourselves and skip HideUIPanel.
-	f.onCloseCallback = function()
-		f:Hide()
-		return false
-	end
+	Theme.CreateShadow(f)
+	Theme.CreateBox(f, 16, COLOR.surface, COLOR.line)
 
-	f:SetTitle(L.ADDON_TITLE)
-	f:SetPortraitToAsset(ns.ICON)
-	ButtonFrameTemplate_HideButtonBar(f)
-
-	CreateSearchBox(f)
+	CreateTitleBar(f)
 	CreateTargetHeader(f)
-	CreateList(f)
+	CreateSearchBox(f)
 	CreateTabs(f)
+	CreateList(f)
+	CreateFooter(f)
 	CreateResizeGrip(f)
 
 	f:SetScript("OnShow", OnShow)
@@ -500,9 +619,8 @@ local function GetFrame()
 		RestoreSize(frame)
 		RestorePosition(frame)
 		Panel:ApplyScale()
-		local tab = TAB_INDEX[ns.db.settings.lastTab] and ns.db.settings.lastTab or "FAVORITES"
-		state.tab = tab
-		frame.TabSystem:SetTabVisuallySelected(TAB_INDEX[tab])
+		state.tab = TAB_INDEX[ns.db.settings.lastTab] and ns.db.settings.lastTab or "FAVORITES"
+		UpdateTabs()
 	end
 	return frame
 end
@@ -541,7 +659,7 @@ function Panel:SelectTab(id)
 	if not frame then
 		return
 	end
-	frame.TabSystem:SetTabVisuallySelected(TAB_INDEX[id])
+	UpdateTabs()
 	state.query = ""
 	state.selected = 1
 	frame.SearchBox:SetText("")
@@ -562,7 +680,13 @@ function Panel:MoveSelection(delta)
 end
 
 --- Performs an emote from a click or key press (hardware event). keepOpen comes from Shift.
+-- While the wheel editor is open, the same click/Enter/1-9 put the emote in the selected wheel slot
+-- instead; Shift still performs it.
 function Panel:PerformEntry(entry, keepOpen)
+	if ns.WheelEditor:IsShown() and not keepOpen then
+		ns.WheelEditor:Assign(entry)
+		return
+	end
 	local Result = ns.Performer.Result
 	local result = ns.Performer:EmoteWithFeedback(entry, { fromHardwareEvent = true })
 	if result == Result.OK and ns.db.settings.closeAfterPerform and not keepOpen then
@@ -606,6 +730,18 @@ function Panel:Open(opts)
 		RestorePosition(f)
 	end
 	f:Show()
+end
+
+--- Paints the title bar wheel button mint while the editor is open.
+function Panel:UpdateWheelsButton()
+	if frame then
+		Theme.SetColor(frame.WheelsButton.Icon, ns.WheelEditor:IsShown() and COLOR.accent or COLOR.muted)
+	end
+end
+
+--- Frame the wheel editor docks to (created on demand).
+function Panel:GetFrame()
+	return GetFrame()
 end
 
 function Panel:Close()

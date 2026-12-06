@@ -52,6 +52,47 @@ describe("Core/Wheels.lua", function()
 			assert.are.equal(7, Wheels.Find(wheel, "DANCE"))
 		end)
 
+		it("sets a slot and swaps when the token is already in the wheel", function()
+			local wheel = Wheels.New(4)
+			wheel.slots[1] = "WAVE"
+			wheel.slots[2] = "BOW"
+			assert.is_nil(Wheels.SetSlot(wheel, 3, "DANCE"))
+			assert.are.equal("DANCE", wheel.slots[3])
+			assert.are.equal("BOW", Wheels.SetSlot(wheel, 2, "WAVE"))
+			assert.are.same({ "BOW", "WAVE", "DANCE" }, { wheel.slots[1], wheel.slots[2], wheel.slots[3] })
+			assert.are.equal("WAVE", Wheels.SetSlot(wheel, 2, "WAVE"))
+			assert.are.equal("WAVE", wheel.slots[2])
+		end)
+
+		it("moves a token into an empty slot without duplicating it", function()
+			local wheel = Wheels.New(4)
+			wheel.slots[1] = "WAVE"
+			Wheels.SetSlot(wheel, 4, "WAVE")
+			assert.is_nil(wheel.slots[1])
+			assert.are.equal("WAVE", wheel.slots[4])
+		end)
+
+		it("clears single slots", function()
+			local wheel = Wheels.New(4)
+			wheel.slots[2] = "BOW"
+			assert.are.equal("BOW", Wheels.ClearSlot(wheel, 2))
+			assert.is_nil(wheel.slots[2])
+			assert.is_nil(Wheels.ClearSlot(wheel, 2))
+		end)
+
+		it("finds the next empty slot clockwise, wrapping around", function()
+			local wheel = Wheels.New(4)
+			wheel.slots[1] = "WAVE"
+			wheel.slots[2] = "BOW"
+			assert.are.equal(3, Wheels.NextEmptySlot(wheel, 1))
+			wheel.slots[3] = "DANCE"
+			assert.are.equal(4, Wheels.NextEmptySlot(wheel, 1))
+			wheel.slots[4] = "SIT"
+			assert.is_nil(Wheels.NextEmptySlot(wheel, 1))
+			wheel.slots[1] = nil
+			assert.are.equal(1, Wheels.NextEmptySlot(wheel, 3))
+		end)
+
 		it("clamps sizes", function()
 			local wheel = Wheels.New(2)
 			assert.are.equal(4, wheel.size)
