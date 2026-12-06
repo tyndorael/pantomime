@@ -12,6 +12,7 @@ local CASE_DELAY = 1 -- seconds for the "timer" cases
 local TEST_ALL_INTERVAL = 1 -- seconds between emotes in "test all"
 local MAX_STORED_RESULTS = 30
 local MAX_LISTED_TOKENS = 25
+local MAX_ECHO_SAMPLES = 8
 
 -- Not useful to replay in "test all" (needs a special mount).
 local TEST_ALL_SKIP = { MOUNTSPECIAL = true }
@@ -28,6 +29,7 @@ local pending -- the single test case waiting for its echo
 local pendingSerial = 0
 local testAll -- the running "test all" pass
 local eventsRegistered = false
+local listenUntil = 0 -- GetTime() until which late chat echoes are still recorded
 
 local function Yes(value)
 	return value and L.YES or L.NO
@@ -41,13 +43,39 @@ local function Context()
 	}
 end
 
---- True when the chat event comes from the player. Chat payloads can be secret values during
---- chat lockdown; if the comparison fails we accept the echo rather than erroring.
-local function IsFromPlayer(playerName)
+--- Printable copy of a chat payload value. Payloads are secret values during chat messaging lockdown.
+local function Inspect(value)
+	if issecretvalue and issecretvalue(value) then
+		return "<secret>"
+	end
+	return tostring(value)
+end
+
+--- Whether a chat event comes from the player: GUID first (payload arg 12), then the name.
+--- Returns nil when the payload cannot be compared (secret values); callers accept the echo then.
+local function SenderMatches(playerName, guid)
+	if issecretvalue and (issecretvalue(playerName) or issecretvalue(guid)) then
+		return nil
+	end
 	local ok, same = pcall(function()
+		if type(guid) == "string" and guid ~= "" and guid == UnitGUID("player") then
+			return true
+		end
 		return Ambiguate(playerName, "none") == UnitName("player")
 	end)
-	return (not ok) or same
+	if not ok then
+		return nil
+	end
+	return same
+end
+
+--- Who the player is, as the echo check sees it (stored with each test result).
+local function SelfInfo()
+	return {
+		name = Inspect(UnitName("player")),
+		guid = Inspect(UnitGUID("player")),
+		chatLockdown = C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown() or nil,
+	}
 end
 
 local function ListTokens(tokens)
@@ -167,8 +195,15 @@ local function ExecuteCase(caseId)
 	local case = CASES[caseId]
 	pendingSerial = pendingSerial + 1
 	local serial = pendingSerial
-	local record = { case = caseId, context = Context(), date = date("%Y-%m-%d %H:%M:%S") }
+	local record = {
+		case = caseId,
+		context = Context(),
+		date = date("%Y-%m-%d %H:%M:%S"),
+		self = SelfInfo(),
+		echoes = {},
+	}
 	pending = { kind = case.kind, record = record, serial = serial }
+	listenUntil = GetTime() + ECHO_WINDOW * 3
 
 	local result, ret
 	if case.kind == "emote" then
@@ -185,13 +220,46 @@ local function ExecuteCase(caseId)
 	end
 	C_Timer.After(ECHO_WINDOW, function()
 		if pending and pending.serial == serial then
-			FinishPending("no_echo")
+			local seen = #pending.record.echoes
+			FinishPending("no_echo", seen > 0 and L.TEST_ECHO_MISMATCH:format(seen) or nil)
 		end
 	end)
 end
 
-local function OnTextEmote(_, playerName)
-	if not IsFromPlayer(playerName) then
+--- Keeps a raw copy of every emote chat event seen while a test runs, matched or not, so a failed
+--- echo check can be diagnosed from the SavedVariables file.
+local function RecordEcho(event, playerName, guid, match)
+	local sample = {
+		event = event,
+		sender = Inspect(playerName),
+		guid = Inspect(guid),
+		match = tostring(match),
+		late = pending == nil and testAll == nil,
+		time = GetTime(),
+	}
+	if pending then
+		local echoes = pending.record.echoes
+		if #echoes < MAX_ECHO_SAMPLES then
+			echoes[#echoes + 1] = sample
+		end
+	end
+	local recent = ns.db.debug.recentEchoes or {}
+	ns.db.debug.recentEchoes = recent
+	table.insert(recent, sample)
+	while #recent > MAX_ECHO_SAMPLES do
+		table.remove(recent, 1)
+	end
+end
+
+local function OnTextEmote(...)
+	if not pending and not testAll and GetTime() > listenUntil then
+		return
+	end
+	local _, playerName = ...
+	local guid = select(12, ...)
+	local match = SenderMatches(playerName, guid)
+	RecordEcho("CHAT_MSG_TEXT_EMOTE", playerName, guid, match)
+	if match == false then
 		return
 	end
 	if pending and pending.kind == "emote" then
@@ -202,8 +270,15 @@ local function OnTextEmote(_, playerName)
 	end
 end
 
-local function OnEmote(_, playerName)
-	if pending and pending.kind == "text" and IsFromPlayer(playerName) then
+local function OnEmote(...)
+	if not pending and not testAll and GetTime() > listenUntil then
+		return
+	end
+	local _, playerName = ...
+	local guid = select(12, ...)
+	local match = SenderMatches(playerName, guid)
+	RecordEcho("CHAT_MSG_EMOTE", playerName, guid, match)
+	if match ~= false and pending and pending.kind == "text" then
 		FinishPending("success")
 	end
 end

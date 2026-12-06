@@ -13,7 +13,7 @@
 ## AddonCompartmentFunc: Pantomime_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: Pantomime_OnAddonCompartmentEnter
 ## AddonCompartmentFuncOnLeave: Pantomime_OnAddonCompartmentLeave
-# TODO(verify): "## Interface: 16001" in game with /dump select(4, GetBuildInfo())
+# Interface 16001 confirmed in game (Forever 1.60.1, build 71139).
 # TODO(verify): IconTexture path renders in the Forever Addon Compartment
 # Release (Phase 5): add "## X-Curse-Project-ID:" and "## X-Wago-ID:" once the projects exist.
 

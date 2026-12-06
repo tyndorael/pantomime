@@ -24,6 +24,13 @@ local POSTURE_TOKENS = {
 }
 Catalog.POSTURE_TOKENS = POSTURE_TOKENS
 
+-- Client placeholders that are not real emotes. UNUSED (EMOTE27 in Forever build 71139) has a command
+-- but no meaning; it was the only uncategorized token reported by /panto debug.
+local IGNORED_TOKENS = {
+	UNUSED = true,
+}
+Catalog.IGNORED_TOKENS = IGNORED_TOKENS
+
 Catalog.DEFAULT_CATEGORY = "OTHER"
 
 local function ToSet(list)
@@ -136,7 +143,7 @@ function Catalog.Build(env, opts)
 	local withoutCommands = {}
 	for i = 1, maxIndex do
 		local token = env["EMOTE" .. i .. "_TOKEN"]
-		if type(token) == "string" and token ~= "" then
+		if type(token) == "string" and token ~= "" and not IGNORED_TOKENS[token] then
 			local tokenFaction = FACTION_TOKENS[token]
 			local commands = CollectCommands(env, i)
 			if tokenFaction and opts.faction and tokenFaction ~= opts.faction then

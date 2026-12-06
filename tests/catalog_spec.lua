@@ -14,7 +14,7 @@ local function FakeEnv()
 		-- EMOTE2 missing (gap)
 		EMOTE3_TOKEN = "DANCE",
 		EMOTE3_CMD1 = "/dance",
-		EMOTE4_TOKEN = "UNUSED", -- no commands
+		EMOTE4_TOKEN = "NOCOMMANDS", -- no commands
 		EMOTE5_TOKEN = "WAVE", -- duplicate token at a second index
 		EMOTE5_CMD1 = "/wavey",
 		EMOTE5_CMD2 = "/WAVE", -- same command, different case
@@ -57,8 +57,19 @@ describe("Core/Catalog.lua", function()
 
 		it("lists tokens without commands and keeps them out of the list", function()
 			local catalog = Catalog.Build(FakeEnv(), { faction = "Alliance" })
+			assert.is_nil(catalog.byToken.NOCOMMANDS)
+			assert.are.same({ "NOCOMMANDS" }, catalog.tokensWithoutCommands)
+		end)
+
+		it("skips client placeholder tokens even when they have commands", function()
+			local env = FakeEnv()
+			env.EMOTE2_TOKEN = "UNUSED"
+			env.EMOTE2_CMD1 = "/unused"
+			local catalog = Catalog.Build(env, { faction = "Alliance" })
 			assert.is_nil(catalog.byToken.UNUSED)
-			assert.are.same({ "UNUSED" }, catalog.tokensWithoutCommands)
+			assert.is_nil(catalog.byCommand.unused)
+			assert.are.equal(5, catalog.tokenCount)
+			assert.are.same({ "NOCOMMANDS" }, catalog.tokensWithoutCommands)
 		end)
 
 		it("keeps only the player's faction emote", function()

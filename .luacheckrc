@@ -53,9 +53,11 @@ read_globals = {
 	"C_Timer",
 	"IsInInstance",
 	"InCombatLockdown",
+	"issecretvalue",
 	"IsShiftKeyDown",
 	-- Units
 	"UnitName",
+	"UnitGUID",
 	"UnitExists",
 	"UnitFactionGroup",
 	"Ambiguate",

@@ -114,10 +114,18 @@ tests/     busted specs (*_spec.lua); fixtures/forever_tokens.lua = real token l
 ## Open questions (decided by the in-game `/panto test`)
 
 - `C_ChatInfo.PerformEmote` return: we follow Blizzard's chat code (`true` = restricted) behind
-  `ns.PERFORM_EMOTE_RETURNS_RESTRICTED`. Restricted tokens are only recorded/dimmed, **not hidden**,
-  until the test confirms the meaning.
-- Whether `PerformEmote` / `SendChatMessage("EMOTE")` work from `C_Timer`, in combat and in instances
-  decides animation sequences (Phase 3) and wheels in combat (Phase 2).
+  `ns.PERFORM_EMOTE_RETURNS_RESTRICTED`. **Confirmed in game (build 71139, open world, out of combat):
+  it returns `false` when the emote works**, so `false` is not a failure. What `true` looks like is not
+  observed yet; restricted tokens stay recorded/dimmed, **not hidden**.
+- **Confirmed:** `PerformEmote` works from a 1 s `C_Timer` out of combat (no hardware event needed there).
+  Still open: `/e` text from a timer, and both kinds in combat and in instances. These decide animation
+  sequences (Phase 3) and wheels in combat (Phase 2).
+- `/panto test` echo check: the emotes and the `/e` line showed in chat, but the test reported "no echo"
+  for all of them. Since then each test stores the raw `CHAT_MSG_TEXT_EMOTE`/`CHAT_MSG_EMOTE` sender and
+  GUID it saw (`debug.tests[n].echoes`, `debug.recentEchoes`) and matches by GUID first; check the
+  next SavedVariables before trusting echo-based results.
+- Confirmed facts from `/panto debug`: `## Interface: 16001`, `WOW_PROJECT_ID` 18, `MAXEMOTEINDEX` 628,
+  257 tokens / 325 commands. `DoEmote` still exists in Forever, but we never call it.
 - Atlases `friendslist-favorite` and `voicechat-icon-speaker` come from the forever UI source but are
   not yet seen in game.
 

@@ -23,3 +23,8 @@ All notable changes to this project are documented here. The format follows
   filled from the panel's right-click menu (Wheels submenu). `/panto wheel <1-4>`.
 - "Favorite shortcut" right-click submenu; shortcut and wheel lines in emote tooltips.
 - Chat button (left-click: panel, right-click: wheels); `/panto chatbutton` shows or hides it.
+
+### Fixed
+
+- The client placeholder emote "UNUSED" no longer shows up in the list.
+- `/panto test` matches the chat echo by GUID and saves what it saw, so a missed echo can be diagnosed.
