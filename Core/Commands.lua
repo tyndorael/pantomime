@@ -10,6 +10,9 @@ local function PrintHelp()
 	ns.Print(L.SLASH_HELP_WHEELS)
 	ns.Print(L.SLASH_HELP_WHEELMODE)
 	ns.Print(L.SLASH_HELP_CHATBUTTON)
+	ns.Print(L.SLASH_HELP_NEW)
+	ns.Print(L.SLASH_HELP_EXPORT)
+	ns.Print(L.SLASH_HELP_IMPORT)
 	ns.Print(L.SLASH_HELP_DEBUG)
 	ns.Print(L.SLASH_HELP_TEST)
 	ns.Print(L.SLASH_HELP_STOP)
@@ -53,19 +56,34 @@ local SUBCOMMANDS = {
 		ns.TestPanel:Toggle()
 	end,
 	stop = function()
-		if not ns.Diagnostics:Stop() then
+		local stoppedSequence = ns.Runner:Stop()
+		local stoppedTest = ns.Diagnostics:Stop()
+		if not stoppedSequence and not stoppedTest then
 			ns.Print(L.NOTHING_TO_STOP)
 		end
 	end,
+	new = function()
+		ns.Editor:Open()
+	end,
+	export = function()
+		ns.ShareDialog:Open("export")
+	end,
+	import = function()
+		ns.ShareDialog:Open("import")
+	end,
 }
 
---- "/panto dance": typing the command is a key press, so this runs inside a hardware event.
+--- "/panto dance" or "/panto <custom emote name>": typing the command is a key press, so this runs
+--- inside a hardware event.
 local function PerformByName(text)
-	local entry = ns.catalog and ns.Catalog.Lookup(ns.catalog, text)
+	if not ns.catalog then
+		return false
+	end
+	local entry = ns.Custom.Lookup(ns.Runner:GetCustomList(), text) or ns.Catalog.Lookup(ns.catalog, text)
 	if not entry then
 		return false
 	end
-	ns.Performer:EmoteWithFeedback(entry, { fromHardwareEvent = true })
+	ns.Runner:Perform(entry, { fromHardwareEvent = true })
 	return true
 end
 

@@ -82,7 +82,9 @@ local function NewEntry(token, opts, animated, voice)
 	local extra = opts.flags and opts.flags[token] or {}
 	local categories = opts.categories or {}
 	return {
+		kind = "emote",
 		token = token,
+		key = token, -- what favorites, wheels and recents store (custom emotes use "custom:<id>")
 		name = nil, -- set from the first command
 		command = nil,
 		aliases = {},

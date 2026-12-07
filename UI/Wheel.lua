@@ -42,11 +42,11 @@ end
 
 --- Highlighted slot: solid mint with dark text. Filled: slate. Empty: faint outline only.
 local function PaintSlot(slot, isHighlighted)
-	if slot.token and isHighlighted then
+	if slot.key and isHighlighted then
 		Theme.SetColor(slot.Fill, COLOR.accent)
 		Theme.SetColor(slot.Border, COLOR.accent)
 		Theme.SetTextColor(slot.Label, COLOR.ground)
-	elseif slot.token then
+	elseif slot.key then
 		Theme.SetColor(slot.Fill, COLOR.surface, 0.95)
 		Theme.SetColor(slot.Border, COLOR.line)
 		Theme.SetTextColor(slot.Label, COLOR.text)
@@ -90,9 +90,9 @@ local function Layout(wheelData)
 			slot:ClearAllPoints()
 			slot:SetPoint("CENTER", frame, "CENTER", math.cos(angle) * RADIUS, math.sin(angle) * RADIUS)
 
-			local token = slots[index]
-			local entry = token and ns.catalog and ns.catalog.byToken[token]
-			slot.token = entry and token or nil
+			local key = slots[index]
+			local entry = key and ns.Runner:Get(key)
+			slot.key = entry and key or nil
 			slot.entry = entry
 			slot.Label:SetText(entry and entry.name or "")
 			if entry then
@@ -245,7 +245,7 @@ function Wheel:PerformHighlighted()
 	local entry = slot and slot.entry
 	self:Close()
 	if entry then
-		ns.Performer:EmoteWithFeedback(entry, { fromHardwareEvent = true })
+		ns.Runner:Perform(entry, { fromHardwareEvent = true })
 	end
 end
 

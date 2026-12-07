@@ -53,9 +53,23 @@ local function InterpretReturn(ret)
 	return ret == false
 end
 
+--- Whether our own rate limit would let an emote (wantsEmote) and/or an /e line (wantsText) through now.
+--- Lets a sequence check before it advances, so a too-fast press does not skip a step.
+function Performer:IsReady(wantsEmote, wantsText)
+	local now = GetTime()
+	if wantsEmote and now - lastEmoteAt < EMOTE_MIN_INTERVAL then
+		return false
+	end
+	if wantsText and now - lastTextAt < TEXT_MIN_INTERVAL then
+		return false
+	end
+	return true
+end
+
 --- Performs a token emote ("WAVE").
 --- opts.target: optional player name; nil hits the current target (unit IDs misbehave with NPCs).
 --- opts.diagnostic: used only by /panto test; skips our rate limit and the usage record.
+--- opts.noRecord: part of a custom emote; the Runner records the custom emote instead of the token.
 --- @return string result one of Performer.Result
 --- @return any raw the raw return value (or the error message)
 function Performer:Emote(token, opts)
@@ -84,7 +98,7 @@ function Performer:Emote(token, opts)
 		return Result.RESTRICTED, ret
 	end
 
-	if not opts.diagnostic then
+	if not opts.diagnostic and not opts.noRecord then
 		ns.Usage.Record(ns.charDB, token)
 		ns.Events:Fire("PANTOMIME_EMOTE_PERFORMED", token)
 	end

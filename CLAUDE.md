@@ -66,7 +66,8 @@ when a `Camelot/` override exists, it is what Forever runs.
   surfaces, soft corners, one mint accent. All colors, fonts and shapes come from `UI/Theme.lua`
   (`ns.Theme`); never hardcode a color or a Blizzard frame template look in other files.
   Palette: ground `#0F1216`, surface `#181D24`, raised `#222934`, line `#2E3744`, text `#E8EDF2`,
-  muted `#93A0B0`, accent/favorite mint `#5FE3C0`, animated lilac `#A99CFF`, voice coral `#FF8D6E`.
+  muted `#93A0B0`, accent/favorite mint `#5FE3C0`, animated lilac `#A99CFF`, voice coral `#FF8D6E`,
+  warning amber `#FFC857` (editor notes, always with a written explanation).
 - Fonts: Space Grotesk Bold (display), Inter Regular/SemiBold (body), JetBrains Mono Medium (commands,
   keycaps), bundled under `Media/Fonts` (OFL, license files next to them). `Theme.SetFont` falls back
   to the game font when a file cannot load and on clients whose script they do not cover (CJK; ruRU
@@ -98,8 +99,10 @@ when a `Camelot/` override exists, it is what Forever runs.
 - `PantomimeDB` (account: favorites, wheels, custom emotes, settings, debug) and `PantomimeCharDB`
   (per character: recents, usage, profile). `version` + incremental `Migrate`; defaults only fill
   `nil` keys (lists are never merged).
-- Favorites, wheels and bindings store **tokens** (`"DANCE"`), never localized names. Custom emotes
-  use our own stable IDs.
+- Favorites, wheels, recents and bindings store **keys**: the token (`"DANCE"`) for game emotes,
+  `"custom:<id>"` for custom emotes (ids are never reused). Never localized names. Every list entry has
+  `key` and `kind` (`"emote"`/`"custom"`); resolve keys with `ns.Runner:Get(key)` and perform with
+  `ns.Runner:Perform(entry, opts)`, which dispatches to Performer and plays sequences.
 - Pure-logic modules (`Catalog`, `Custom`, sequence planning, DB defaults/migrations) never call the
   WoW API at load time: they take tables and return results, so `busted` can test them.
 - **`Core/Performer.lua` is the only gateway to chat** (`Performer:Emote(token, opts)`,
@@ -115,10 +118,13 @@ Locales/   enUS.lua (base) + esES esMX ptBR deDE frFR (override only when GetLoc
 Core/      Init.lua (ns, DB defaults/migrations)  Events.lua (dispatcher + lifecycle, builds the catalog)
            Catalog.lua (pure)  Usage.lua (pure: recents, counts, favorites)  Performer.lua (chat gateway)
            Diagnostics.lua (/panto debug, /panto test)  Commands.lua (slash + Addon Compartment)
-           Wheels.lua (pure: wheel data + slot geometry)  Custom/Sequence (Phase 3)
+           Wheels.lua (pure: wheel data + slot geometry)  Custom.lua (pure: custom emotes, %t/%n/%f text)
+           Sequence.lua (pure: step/chain planning)  Share.lua (pure: JSON export/import, never runs code)
+           Runner.lua (key lookup, performs entries, plays chains on C_Timer)
 UI/        Theme.lua (palette, fonts, shapes; loads first)  Panel.lua  EmoteButton.lua (rows)  Bindings.lua
-           Wheel.lua (radial)  WheelEditor.lua (drawer beside the panel)  ChatButton.lua  TestPanel.lua
-           (+ Preview, Editor, Settings… in later phases)
+           Wheel.lua (radial)  WheelEditor.lua + Editor.lua (drawers beside the panel, one at a time)
+           ShareDialog.lua (export/import)  SequenceToast.lua (playing chain; ESC stops)  ChatButton.lua
+           TestPanel.lua  (+ Preview, Settings… in later phases)
 Media/     Textures/*.tga (generated)  Fonts/*.ttf + OFL licenses
 Data/      Categories.lua, EmoteFlags (generated, Phase 4), Icons — enrichment only
 Tools/     gen_emote_flags.lua (Phase 4), gen_media.js (theme textures), syntax_check.lua
@@ -132,8 +138,8 @@ tests/     busted specs (*_spec.lua); fixtures/forever_tokens.lua = real token l
   it returns `false` when the emote works**, so `false` is not a failure. What `true` looks like is not
   observed yet; restricted tokens stay recorded/dimmed, **not hidden**.
 - **Confirmed:** `PerformEmote` works from a 1 s `C_Timer` out of combat (no hardware event needed there).
-  Still open: `/e` text from a timer, and both kinds in combat and in instances. These decide animation
-  sequences (Phase 3) and wheels in combat (Phase 2).
+  Still open: `/e` text from a timer, and both kinds in combat and in instances. So animation chains
+  (Phase 3) send text only with step 1 (inside the press) and stop at the first refused emote.
 - `/panto test` echo check: the emotes and the `/e` line showed in chat, but the test reported "no echo"
   for all of them. Since then each test stores the raw `CHAT_MSG_TEXT_EMOTE`/`CHAT_MSG_EMOTE` sender and
   GUID it saw (`debug.tests[n].echoes`, `debug.recentEchoes`) and matches by GUID first; check the
@@ -146,10 +152,11 @@ tests/     busted specs (*_spec.lua); fixtures/forever_tokens.lua = real token l
 ## Tooling
 
 - Lint: `luacheck .` (config `.luacheckrc`). Tests: `busted` (config `.busted`). Format: `stylua .`.
-- Local Windows box: StyLua works; LuaJIT is installed but **blocked by Windows Smart App Control**
-  and there is no C compiler, so luacheck/busted do not run locally yet. CI
-  (`.github/workflows/lint.yml`, Ubuntu) runs both. `stylua --check .` doubles as a local parse check.
-  Where Lua runs: `lua Tools/syntax_check.lua $(git ls-files "*.lua")`.
+- Local Windows box: StyLua and LuaJIT work (`luajit Tools/syntax_check.lua $(git ls-files "*.lua")`);
+  luacheck/busted are not installed (no C compiler for their rocks). CI (`.github/workflows/lint.yml`,
+  Ubuntu) runs both. `stylua --check .` doubles as a local parse check.
+- The WoW MCP lint (`wow_lua_lint`) only accepts paths inside the game's AddOns folder; it holds a
+  junction `Pantomime` → this repo, so lint `…\_forever_\Interface\AddOns\Pantomime\<file>`.
 - Addon frames closed through `HideUIPanel` stay open in combat (`CheckProtectedFunctionsAllowed`):
   use `onCloseCallback` / direct `:Hide()` for our own frames.
 - Release: push tag `vX.Y.Z` → `BigWigsMods/packager@v2` (CurseForge + Wago). Version comes from

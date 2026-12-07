@@ -34,7 +34,8 @@ ns.DB_DEFAULTS = {
 	wheels = {
 		{ size = 8, slots = { "WAVE", "BOW", "DANCE", "CHEER", "THANK", "LAUGH", "SALUTE", "SIT" } },
 	},
-	custom = {},
+	-- Custom emotes (Core/Custom.lua). Ids are never reused; favorites and wheels refer to "custom:<id>".
+	custom = { nextId = 1, list = {} },
 	debug = {},
 }
 

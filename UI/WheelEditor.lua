@@ -10,7 +10,6 @@ local WheelEditor = {}
 ns.WheelEditor = WheelEditor
 
 local WIDTH, HEIGHT = 300, 560
-local GAP = 8 -- between the panel and the drawer
 local PAD = 14
 local PREVIEW_SIZE = 260
 local RADIUS = 98
@@ -33,7 +32,7 @@ local function GetSize()
 end
 
 local function EntryFor(token)
-	return token and ns.catalog and ns.catalog.byToken[token]
+	return token and ns.Runner:Get(token)
 end
 
 -- Painting ----------------------------------------------------------------------------------------------
@@ -255,20 +254,6 @@ local function CreateControls(f)
 	help:SetText(L.WHEEL_EDITOR_HELP)
 end
 
---- Docks to the panel's right side, or to its left when the right side would run off the screen.
-local function Dock()
-	local panel = frame:GetParent()
-	frame:ClearAllPoints()
-	local panelRight = (panel:GetRight() or 0) * panel:GetEffectiveScale()
-	local needed = (WIDTH + GAP) * frame:GetEffectiveScale()
-	local screenRight = UIParent:GetRight() * UIParent:GetEffectiveScale()
-	if panelRight + needed <= screenRight then
-		frame:SetPoint("TOPLEFT", panel, "TOPRIGHT", GAP, 0)
-	else
-		frame:SetPoint("TOPRIGHT", panel, "TOPLEFT", -GAP, 0)
-	end
-end
-
 local function Create()
 	local panel = ns.Panel:GetFrame()
 	local f = CreateFrame("Frame", nil, panel)
@@ -283,8 +268,8 @@ local function Create()
 	CreatePreview(f)
 	CreateControls(f)
 
-	f:SetScript("OnShow", function()
-		Dock()
+	f:SetScript("OnShow", function(self)
+		ns.Panel:DockDrawer(self, WIDTH)
 		Refresh()
 		ns.Panel:UpdateWheelsButton()
 	end)
@@ -309,6 +294,7 @@ function WheelEditor:Open(index)
 		state.index = index
 		state.slot = 1
 	end
+	ns.Editor:Close()
 	if not ns.Panel:IsShown() then
 		ns.Panel:Open()
 	end
@@ -339,7 +325,7 @@ end
 --- Puts `entry` in the selected slot and moves the selection to the next empty slot.
 function WheelEditor:Assign(entry)
 	local wheel = GetWheel(true)
-	ns.Wheels.SetSlot(wheel, state.slot, entry.token)
+	ns.Wheels.SetSlot(wheel, state.slot, entry.key)
 	state.slot = ns.Wheels.NextEmptySlot(wheel, state.slot) or (state.slot % wheel.size + 1)
 	Refresh()
 	-- The row tooltip names the target slot, which just moved: redraw it for the row under the mouse.

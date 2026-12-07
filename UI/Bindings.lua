@@ -42,13 +42,13 @@ function Bindings.GetWheelKeyText(index)
 end
 
 function Bindings.PerformFavorite(position)
-	local token = ns.db.favorites[position]
-	local entry = token and ns.catalog and ns.catalog.byToken[token]
+	local key = ns.db.favorites[position]
+	local entry = key and ns.Runner:Get(key)
 	if not entry then
 		ns.Print(L.FAVORITE_EMPTY:format(position))
 		return
 	end
-	ns.Performer:EmoteWithFeedback(entry, { fromHardwareEvent = true })
+	ns.Runner:Perform(entry, { fromHardwareEvent = true })
 end
 
 --- Global entry point for Bindings.xml. `keystate` is "down" or "up" (only runOnUp bindings get "up").

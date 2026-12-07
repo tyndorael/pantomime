@@ -28,6 +28,7 @@ Theme.COLOR = {
 	accent = Hex("5FE3C0"), -- mint: favorites, selection, focus
 	animated = Hex("A99CFF"), -- lilac
 	voice = Hex("FF8D6E"), -- coral
+	warning = Hex("FFC857"), -- amber: editor warnings (always with a text explanation)
 }
 
 -- Fonts -------------------------------------------------------------------------------------------------
@@ -114,7 +115,12 @@ function Theme.CreateCircle(parent, size, layer, subLevel, color, alpha)
 	return texture
 end
 
---- Icon names: Star, Speaker, Pulse, Search, Close, Chevron, Grip, Logo.
+--- Full path of a theme texture (for swapping an icon with SetTexture).
+function Theme.TexturePath(name)
+	return TEXTURES .. name
+end
+
+--- Icon names: Star, Speaker, Pulse, Search, Close, Chevron, Grip, Logo, Wheel, Plus, Check, Sequence, Share, Play.
 function Theme.CreateIcon(parent, name, size, color, layer)
 	local texture = parent:CreateTexture(nil, layer or "ARTWORK")
 	texture:SetTexture(TEXTURES .. name)
@@ -217,4 +223,101 @@ function Theme.CreateIconButton(parent, iconName, size, iconSize)
 		Theme.SetColor(self.Icon, Theme.COLOR.muted)
 	end)
 	return button
+end
+
+--- Single-line text field: sunken fill, border that turns mint while focused.
+-- ESC and Enter drop the focus; Tab calls field.onTab (set by the owner) to move to the next field.
+-- The placeholder text goes in field.Placeholder.
+function Theme.CreateEditBox(parent, maxBytes, role)
+	local COLOR = Theme.COLOR
+	local box = CreateFrame("EditBox", nil, parent)
+	box:SetHeight(30)
+	box:SetAutoFocus(false)
+	box:SetMaxBytes(maxBytes or 255)
+	box:SetTextInsets(10, 10, 0, 0)
+	Theme.SetFont(box, role or "body", 13)
+	box:SetTextColor(COLOR.text:GetRGB())
+	box.Fill, box.Border = Theme.CreateBox(box, 8, COLOR.ground, COLOR.line)
+
+	local placeholder = Theme.CreateText(box, "body", 13, COLOR.muted)
+	placeholder:SetPoint("LEFT", 10, 0)
+	placeholder:SetPoint("RIGHT", -10, 0)
+	placeholder:SetJustifyH("LEFT")
+	placeholder:SetWordWrap(false)
+	box.Placeholder = placeholder
+
+	local function Update(self)
+		self.Placeholder:SetShown((self:GetText() or "") == "" and not self:HasFocus())
+		Theme.SetColor(self.Border, self:HasFocus() and COLOR.accent or COLOR.line)
+	end
+	box.UpdateVisuals = Update
+	box:SetScript("OnEditFocusGained", Update)
+	box:SetScript("OnEditFocusLost", Update)
+	box:SetScript("OnEscapePressed", box.ClearFocus)
+	box:SetScript("OnEnterPressed", box.ClearFocus)
+	box:SetScript("OnTabPressed", function(self)
+		if self.onTab then
+			self.onTab(self)
+		end
+	end)
+	-- field.onChange(field, userInput) is set by the owner.
+	box:SetScript("OnTextChanged", function(self, userInput)
+		Update(self)
+		if self.onChange then
+			self.onChange(self, userInput)
+		end
+	end)
+	Update(box)
+	return box
+end
+
+--- Label above a field, in the muted small style.
+function Theme.CreateLabel(parent, text)
+	local label = Theme.CreateText(parent, "body", 11, Theme.COLOR.muted)
+	label:SetJustifyH("LEFT")
+	label:SetText(text)
+	return label
+end
+
+--- Checkbox with a label on its right. onToggle(checked) runs on click. checkbox:SetChecked(bool) paints it.
+function Theme.CreateCheckbox(parent, label, onToggle)
+	local COLOR = Theme.COLOR
+	local button = CreateFrame("Button", nil, parent)
+	button:SetHeight(22)
+	local box = CreateFrame("Frame", nil, button)
+	box:SetSize(18, 18)
+	box:SetPoint("LEFT")
+	button.Fill = Theme.CreateRounded(box, "BACKGROUND", 0, 4, COLOR.ground)
+	button.Border = Theme.CreateRounded(box, "BACKGROUND", 1, 4, COLOR.line, 1, true)
+	button.Mark = Theme.CreateIcon(box, "Check", 14, COLOR.ground, "ARTWORK")
+	button.Mark:SetPoint("CENTER")
+	button.Label = Theme.CreateText(button, "body", 12)
+	button.Label:SetPoint("LEFT", box, "RIGHT", 8, 0)
+	button.Label:SetText(label)
+	button:SetWidth(26 + button.Label:GetStringWidth())
+
+	function button.SetChecked(self, checked)
+		self.checked = checked == true
+		Theme.SetColor(self.Fill, self.checked and COLOR.accent or COLOR.ground)
+		Theme.SetColor(self.Border, self.checked and COLOR.accent or COLOR.line)
+		self.Mark:SetShown(self.checked)
+	end
+	function button.GetChecked(self)
+		return self.checked
+	end
+	button:SetScript("OnClick", function(self)
+		self:SetChecked(not self.checked)
+		if onToggle then
+			onToggle(self.checked)
+		end
+	end)
+	button:SetChecked(false)
+	return button
+end
+
+--- Rounded panel (sunken) for previews and notes.
+function Theme.CreateWell(parent)
+	local well = CreateFrame("Frame", nil, parent)
+	Theme.CreateBox(well, 8, Theme.COLOR.ground, Theme.COLOR.line, 1, 0.7)
+	return well
 end

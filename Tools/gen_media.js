@@ -98,6 +98,23 @@ const ICONS = {
 		}),
 	],
 	Logo: [shapes.roundedStroke(5, 2.5, 19, 21.5, 3.5, 2.4), shapes.polygon(scaled(STAR, 0.5, 12, 12))],
+	Plus: [shapes.polyline([[12, 4.5], [12, 19.5]], 2.6), shapes.polyline([[4.5, 12], [19.5, 12]], 2.6)],
+	Check: [shapes.polyline([[5, 12.5], [10, 17.5], [19, 6.5]], 2.8)],
+	// Three dots on a line: a sequence of steps.
+	Sequence: [
+		shapes.polyline([[4, 12], [20, 12]], 1.6),
+		shapes.disc(4.5, 12, 2.6),
+		shapes.disc(12, 12, 2.6),
+		shapes.disc(19.5, 12, 2.6),
+	],
+	// Tray with an arrow going out (export / import).
+	Share: [
+		shapes.polyline([[4.5, 13], [4.5, 19.5], [19.5, 19.5], [19.5, 13]], 2.2),
+		shapes.polyline([[12, 15], [12, 3.5]], 2.4),
+		shapes.polyline([[7.5, 8], [12, 3.5], [16.5, 8]], 2.4),
+	],
+	// Rounded triangle pointing right: a chain playing.
+	Play: [shapes.polygon([[7, 4.5], [19, 12], [7, 19.5]])],
 };
 
 // Rasterizing ----------------------------------------------------------------------------------------

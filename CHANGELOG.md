@@ -23,6 +23,20 @@ All notable changes to this project are documented here. The format follows
   filled from the panel's right-click menu (Wheels submenu). `/panto wheel <1-4>`.
 - "Favorite shortcut" right-click submenu; shortcut and wheel lines in emote tooltips.
 - Chat button (left-click: panel, right-click: wheels); `/panto chatbutton` shows or hides it.
+- Custom emotes: a game emote and/or an `/e` line with `%t` (target), `%n` (your name) and `%f` (first
+  name), plus a line for when you have no target (otherwise the sentences with `%t` are left out).
+  Written in an editor beside the panel (+ in the title bar, `/panto new`, or "New custom emote with
+  this..." on any emote) with a live preview. New "Custom" tab; custom emotes also show in search, in
+  their category under "All", and can be favorites, shortcuts and wheel slots.
+- Step sequences: each press runs the next step (emote and text); the row shows "next: step 2/4" and the
+  sequence starts over after a few idle seconds.
+- Animation sequences: one press sends the first step's text and plays every emote with pauses
+  (1-10 s). Text after a pause is never sent (WoW needs a click or key press for it) and the editor says
+  so in amber. A bar at the top shows the progress; ESC, a click on it, `/panto stop` or any other emote
+  stops it, and it stops by itself if the game refuses an emote.
+- Export and import (share button in the title bar, `/panto export`, `/panto import`): custom emotes,
+  favorites and wheels as readable JSON to paste anywhere. Imports are validated and never run as code;
+  custom emotes are added, favorites and wheels are replaced.
 
 ### Changed
 

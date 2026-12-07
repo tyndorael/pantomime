@@ -27,6 +27,7 @@ local TABS = {
 	{ id = "ANIMATED", label = "TAB_ANIMATED", empty = "EMPTY_LIST" },
 	{ id = "VOICE", label = "TAB_VOICE", empty = "EMPTY_LIST" },
 	{ id = "ALL", label = "TAB_ALL", empty = "EMPTY_LIST" },
+	{ id = "CUSTOM", label = "TAB_CUSTOM", empty = "EMPTY_CUSTOM" },
 }
 local TAB_INDEX = {}
 for index, tab in ipairs(TABS) do
@@ -90,15 +91,22 @@ local function AddEntries(elements, entries)
 	end
 end
 
+--- "All" tab: game emotes by category, each category followed by the custom emotes filed under it.
 local function BuildAllTab(elements, catalog)
 	local byCategory = {}
-	for _, entry in ipairs(catalog.list) do
+	local function File(entry)
 		local list = byCategory[entry.category]
 		if not list then
 			list = {}
 			byCategory[entry.category] = list
 		end
 		list[#list + 1] = entry
+	end
+	for _, entry in ipairs(catalog.list) do
+		File(entry)
+	end
+	for _, entry in ipairs(ns.Runner:GetCustomList()) do
+		File(entry)
 	end
 	for _, category in ipairs(ns.Data.CATEGORY_ORDER) do
 		local entries = byCategory[category]
@@ -125,11 +133,15 @@ local function BuildElements()
 	local catalog = ns.catalog
 	if catalog then
 		if state.query ~= "" then
+			-- Custom emotes first: the player named them, so a match is most likely what they want.
+			AddEntries(elements, ns.Custom.Search(ns.Runner:GetCustomList(), state.query))
 			AddEntries(elements, ns.Catalog.Search(catalog, state.query))
 		elseif state.tab == "FAVORITES" then
-			AddEntries(elements, ns.Catalog.EntriesForTokens(catalog, ns.db.favorites))
+			AddEntries(elements, ns.Runner:ForKeys(ns.db.favorites))
 		elseif state.tab == "RECENT" then
-			AddEntries(elements, ns.Catalog.EntriesForTokens(catalog, ns.charDB.recent))
+			AddEntries(elements, ns.Runner:ForKeys(ns.charDB.recent))
+		elseif state.tab == "CUSTOM" then
+			AddEntries(elements, ns.Runner:GetCustomList())
 		elseif state.tab == "ANIMATED" then
 			AddEntries(elements, ns.Catalog.Filter(catalog, IsAnimated))
 		elseif state.tab == "VOICE" then
@@ -222,15 +234,15 @@ end
 local function AddShortcutMenu(root, entry)
 	local Usage = ns.Usage
 	local submenu = root:CreateButton(L.MENU_SHORTCUT)
-	local isFavorite = Usage.IsFavorite(ns.db, entry.token)
+	local isFavorite = Usage.IsFavorite(ns.db, entry.key)
 	local reachable = #ns.db.favorites + (isFavorite and 0 or 1)
 	for position = 1, math.min(ns.Bindings.FAVORITE_COUNT, reachable) do
 		local keyText = ns.Bindings.GetFavoriteKeyText(position)
 		local label = keyText and L.MENU_SHORTCUT_N_KEY:format(position, keyText) or L.MENU_SHORTCUT_N:format(position)
 		submenu:CreateRadio(label, function()
-			return Usage.GetFavoritePosition(ns.db, entry.token) == position
+			return Usage.GetFavoritePosition(ns.db, entry.key) == position
 		end, function()
-			Usage.SetFavoritePosition(ns.db, entry.token, position)
+			Usage.SetFavoritePosition(ns.db, entry.key, position)
 			Panel:Refresh(true)
 		end)
 	end
@@ -244,12 +256,12 @@ local function AddWheelsMenu(root, entry)
 		local wheelMenu = submenu:CreateButton(L.WHEEL_TITLE:format(index))
 		wheelMenu:CreateCheckbox(L.MENU_IN_THIS_WHEEL, function()
 			local wheel = Wheels.Get(ns.db, index)
-			return wheel ~= nil and Wheels.Find(wheel, entry.token) ~= nil
+			return wheel ~= nil and Wheels.Find(wheel, entry.key) ~= nil
 		end, function()
 			local wheel = Wheels.Get(ns.db, index, true)
-			if Wheels.Find(wheel, entry.token) then
-				Wheels.Remove(wheel, entry.token)
-			elseif not Wheels.Add(wheel, entry.token) then
+			if Wheels.Find(wheel, entry.key) then
+				Wheels.Remove(wheel, entry.key)
+			elseif not Wheels.Add(wheel, entry.key) then
 				ns.Print(L.WHEEL_FULL:format(index))
 			end
 		end)
@@ -280,32 +292,68 @@ local function AddWheelsMenu(root, entry)
 	end)
 end
 
+--- Edit / duplicate / delete for a custom emote. Deleting needs a second click in a submenu.
+local function AddCustomMenu(root, entry)
+	local Custom = ns.Custom
+	root:CreateButton(L.MENU_EDIT_CUSTOM, function()
+		ns.Editor:Open(entry.def)
+	end)
+	root:CreateButton(L.MENU_DUPLICATE_CUSTOM, function()
+		local copy = Custom.Duplicate(Custom.GetStore(ns.db), entry.id, L.CUSTOM_COPY_NAME:format(entry.name))
+		if copy then
+			ns.Runner:RebuildCustom()
+		else
+			ns.Print(L.EDITOR_ERROR_FULL)
+		end
+	end)
+	local delete = root:CreateButton(L.MENU_DELETE_CUSTOM)
+	delete:CreateButton(L.MENU_DELETE_CONFIRM:format(entry.name), function()
+		if ns.Runner:IsPlaying(entry.key) then
+			ns.Runner:Stop()
+		end
+		Custom.Remove(Custom.GetStore(ns.db), entry.id)
+		Custom.ForgetKey(ns.db, ns.charDB, entry.key)
+		ns.Runner:RebuildCustom()
+		ns.Print(L.CUSTOM_DELETED:format(entry.name))
+	end)
+end
+
 local function OpenContextMenu(owner, entry)
+	local key = entry.key
 	MenuUtil.CreateContextMenu(owner, function(_, root)
 		root:CreateTitle(entry.name)
-		local isFavorite = ns.Usage.IsFavorite(ns.db, entry.token)
+		if entry.kind == "custom" then
+			AddCustomMenu(root, entry)
+			root:CreateDivider()
+		end
+		local isFavorite = ns.Usage.IsFavorite(ns.db, key)
 		root:CreateButton(isFavorite and L.MENU_REMOVE_FAVORITE or L.MENU_ADD_FAVORITE, function()
-			ns.Usage.SetFavorite(ns.db, entry.token, not isFavorite)
+			ns.Usage.SetFavorite(ns.db, key, not isFavorite)
 			Panel:Refresh(true)
 		end)
 		if isFavorite and state.tab == "FAVORITES" and state.query == "" then
 			root:CreateButton(L.MENU_MOVE_UP, function()
-				if ns.Usage.MoveFavorite(ns.db, entry.token, -1) then
+				if ns.Usage.MoveFavorite(ns.db, key, -1) then
 					Panel:Refresh(true)
 				end
 			end)
 			root:CreateButton(L.MENU_MOVE_DOWN, function()
-				if ns.Usage.MoveFavorite(ns.db, entry.token, 1) then
+				if ns.Usage.MoveFavorite(ns.db, key, 1) then
 					Panel:Refresh(true)
 				end
 			end)
 		end
 		AddShortcutMenu(root, entry)
 		AddWheelsMenu(root, entry)
-		root:CreateDivider()
-		root:CreateButton(L.MENU_PUT_IN_CHAT, function()
-			ChatFrameUtil.OpenChat(entry.command .. " ")
-		end)
+		if entry.kind == "emote" then
+			root:CreateDivider()
+			root:CreateButton(L.MENU_NEW_CUSTOM_FROM, function()
+				ns.Editor:Open(nil, { token = entry.token })
+			end)
+			root:CreateButton(L.MENU_PUT_IN_CHAT, function()
+				ChatFrameUtil.OpenChat(entry.command .. " ")
+			end)
+		end
 	end)
 end
 
@@ -374,8 +422,25 @@ local function OnHide(self)
 	PlaySound(SOUNDKIT.IG_CHARACTER_INFO_CLOSE)
 	self.SearchBox:ClearFocus()
 	GameTooltip:Hide()
-	-- The editor changes what a click does; never leave it silently on for the next time.
+	-- The editors change what a click does; never leave them silently on for the next time.
 	ns.WheelEditor:Close()
+	ns.Editor:Close()
+end
+
+--- Square title bar button with a tooltip (title + instruction line).
+local function CreateTitleButton(f, iconName, iconSize, title, instruction, onClick)
+	local button = Theme.CreateIconButton(f, iconName, 26, iconSize)
+	button:SetScript("OnClick", onClick)
+	button:HookScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+		GameTooltip_SetTitle(GameTooltip, title)
+		GameTooltip_AddInstructionLine(GameTooltip, instruction)
+		GameTooltip:Show()
+	end)
+	button:HookScript("OnLeave", function()
+		GameTooltip:Hide()
+	end)
+	return button
 end
 
 local function CreateTitleBar(f)
@@ -413,6 +478,23 @@ local function CreateTitleBar(f)
 		Panel:UpdateWheelsButton()
 	end)
 	f.WheelsButton = wheels
+
+	local share = CreateTitleButton(f, "Share", 15, L.SHARE_BUTTON_TITLE, L.SHARE_BUTTON_TOOLTIP, function(self)
+		MenuUtil.CreateContextMenu(self, function(_, root)
+			root:CreateButton(L.SHARE_EXPORT_TITLE, function()
+				ns.ShareDialog:Open("export")
+			end)
+			root:CreateButton(L.SHARE_IMPORT_TITLE, function()
+				ns.ShareDialog:Open("import")
+			end)
+		end)
+	end)
+	share:SetPoint("RIGHT", wheels, "LEFT", -6, 0)
+
+	local new = CreateTitleButton(f, "Plus", 14, L.EDITOR_TITLE_NEW, L.NEW_CUSTOM_TOOLTIP, function()
+		ns.Editor:Open()
+	end)
+	new:SetPoint("RIGHT", share, "LEFT", -6, 0)
 
 	local divider = f:CreateTexture(nil, "ARTWORK")
 	divider:SetHeight(1)
@@ -682,14 +764,23 @@ end
 --- Performs an emote from a click or key press (hardware event). keepOpen comes from Shift.
 -- While the wheel editor is open, the same click/Enter/1-9 put the emote in the selected wheel slot
 -- instead; Shift still performs it.
+-- The custom emote editor works the same way: a click puts the game emote in the current step.
+-- A step sequence keeps the panel open, since the next press runs its next step.
 function Panel:PerformEntry(entry, keepOpen)
 	if ns.WheelEditor:IsShown() and not keepOpen then
 		ns.WheelEditor:Assign(entry)
 		return
 	end
+	if ns.Editor:IsShown() and not keepOpen then
+		if not ns.Editor:AssignEmote(entry) then
+			ns.Print(L.EDITOR_CUSTOM_NOT_STEP)
+		end
+		return
+	end
 	local Result = ns.Performer.Result
-	local result = ns.Performer:EmoteWithFeedback(entry, { fromHardwareEvent = true })
-	if result == Result.OK and ns.db.settings.closeAfterPerform and not keepOpen then
+	local result = ns.Runner:Perform(entry, { fromHardwareEvent = true })
+	local isStepSequence = entry.kind == "custom" and entry.mode == ns.Custom.MODE.STEPS
+	if result == Result.OK and ns.db.settings.closeAfterPerform and not keepOpen and not isStepSequence then
 		self:Close()
 	elseif result == Result.OK or result == Result.RESTRICTED then
 		self:Refresh(true)
@@ -739,9 +830,25 @@ function Panel:UpdateWheelsButton()
 	end
 end
 
---- Frame the wheel editor docks to (created on demand).
+--- Frame the editor drawers dock to (created on demand).
 function Panel:GetFrame()
 	return GetFrame()
+end
+
+local DRAWER_GAP = 8
+
+--- Docks a drawer to the panel's right side, or to its left when the right side would run off the screen.
+function Panel:DockDrawer(drawer, width)
+	local panel = GetFrame()
+	drawer:ClearAllPoints()
+	local panelRight = (panel:GetRight() or 0) * panel:GetEffectiveScale()
+	local needed = (width + DRAWER_GAP) * drawer:GetEffectiveScale()
+	local screenRight = UIParent:GetRight() * UIParent:GetEffectiveScale()
+	if panelRight + needed <= screenRight then
+		drawer:SetPoint("TOPLEFT", panel, "TOPRIGHT", DRAWER_GAP, 0)
+	else
+		drawer:SetPoint("TOPRIGHT", panel, "TOPLEFT", -DRAWER_GAP, 0)
+	end
 end
 
 function Panel:Close()
@@ -785,8 +892,13 @@ ns.Events:On("PLAYER_TARGET_CHANGED", function()
 	end
 end)
 
-ns.Events:On("PANTOMIME_READY", function()
+local function RefreshIfShown()
 	if Panel:IsShown() then
 		Panel:Refresh(true)
 	end
-end)
+end
+
+ns.Events:On("PANTOMIME_READY", RefreshIfShown)
+ns.Events:On("PANTOMIME_CUSTOM_CHANGED", RefreshIfShown)
+-- Step labels ("step 2/4") and the playing marker of chains.
+ns.Events:On("PANTOMIME_SEQUENCE_CHANGED", RefreshIfShown)

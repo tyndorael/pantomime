@@ -37,6 +37,7 @@ local function CreateFlag(button, iconName, color)
 	Theme.CreateRounded(flag, "ARTWORK", 0, 4, color, 0.16)
 	local icon = Theme.CreateIcon(flag, iconName, FLAG_ICON_SIZE, color, "OVERLAY")
 	icon:SetPoint("CENTER")
+	flag.Icon = icon
 	return flag
 end
 
@@ -86,6 +87,8 @@ local function Setup(button)
 	button.Favorite = CreateFlag(button, "Star", COLOR.accent)
 	button.Voice = CreateFlag(button, "Speaker", COLOR.voice)
 	button.Animated = CreateFlag(button, "Pulse", COLOR.animated)
+	-- Custom sequences (steps or chain); a playing chain swaps the icon for Play.
+	button.Sequence = CreateFlag(button, "Sequence", COLOR.text)
 
 	local chevron = Theme.CreateIcon(button, "Chevron", 12, COLOR.muted)
 	chevron:SetPoint("LEFT", 10, 0)
@@ -130,6 +133,7 @@ local function InitHeader(button, data)
 	Theme.SetFont(button.Name, "display", 13)
 	Theme.SetTextColor(button.Name, COLOR.muted)
 	button.Name:SetText(L["CATEGORY_" .. data.category])
+	Theme.SetFont(button.Alias, "mono", 11)
 	button.Alias:SetText(data.count)
 	button.Alias:ClearAllPoints()
 	button.Alias:SetPoint("LEFT", button.Name, "RIGHT", 8, 0)
@@ -140,23 +144,51 @@ local function InitHeader(button, data)
 	button.Favorite:Hide()
 	button.Voice:Hide()
 	button.Animated:Hide()
+	button.Sequence:Hide()
+end
+
+--- Second column of a custom emote row: progress of a sequence, else the start of its text.
+local function CustomDetail(entry)
+	local playing = ns.Runner:GetPlaying()
+	if playing and playing.key == entry.key then
+		return L.ROW_PLAYING:format(playing.index, playing.total)
+	end
+	local nextStep = ns.Runner:PeekStep(entry)
+	if nextStep then
+		return L.ROW_NEXT_STEP:format(nextStep, entry.stepCount)
+	end
+	if entry.mode == ns.Custom.MODE.CHAIN then
+		return L.ROW_CHAIN_STEPS:format(entry.stepCount)
+	end
+	return entry.preview or ""
 end
 
 local function InitEmote(button, data)
 	local entry = data.entry
-	local restricted = ns.db.debug.restricted and ns.db.debug.restricted[entry.token]
+	local isCustom = entry.kind == "custom"
+	local restricted = not isCustom and ns.db.debug.restricted and ns.db.debug.restricted[entry.token]
 	Theme.SetFont(button.Name, "bold", 13)
 	Theme.SetTextColor(button.Name, restricted and COLOR.muted or COLOR.text, restricted and 0.6 or 1)
 	button.Name:SetText(entry.name)
-	button.Alias:SetText(entry.aliases[1] or "")
+	if isCustom then
+		Theme.SetFont(button.Alias, "body", 11)
+		button.Alias:SetText(CustomDetail(entry))
+	else
+		Theme.SetFont(button.Alias, "mono", 11)
+		button.Alias:SetText(entry.aliases[1] or "")
+	end
 	button.Chevron:Hide()
 	EmoteButton.SetHotkey(button, nil)
 	button.Selected:SetShown(ns.Panel:IsSelected(data))
-	button.Favorite:SetShown(ns.Usage.IsFavorite(ns.db, entry.token))
+	button.Favorite:SetShown(ns.Usage.IsFavorite(ns.db, entry.key))
 	button.Voice:SetShown(entry.voice)
 	button.Animated:SetShown(entry.animated)
+	button.Sequence:SetShown(isCustom and entry.sequence)
+	if isCustom and entry.sequence then
+		button.Sequence.Icon:SetTexture(Theme.TexturePath(ns.Runner:IsPlaying(entry.key) and "Play" or "Sequence"))
+	end
 
-	local leftmost = LayoutFlags(button, { button.Favorite, button.Voice, button.Animated })
+	local leftmost = LayoutFlags(button, { button.Favorite, button.Sequence, button.Voice, button.Animated })
 	button.Alias:ClearAllPoints()
 	button.Alias:SetPoint("LEFT", button.Name, "RIGHT", 10, 0)
 	if leftmost then
@@ -189,17 +221,56 @@ local function AddColoredLine(text, color, wrap)
 	GameTooltip:AddLine(text, r, g, b, wrap)
 end
 
+local function AddGameEmoteLines(entry)
+	AddColoredLine(entry.command, COLOR.text)
+	if #entry.aliases > 0 then
+		AddColoredLine(L.TOOLTIP_ALIASES:format(table.concat(entry.aliases, ", ")), COLOR.muted, true)
+	end
+	if entry.faction then
+		AddColoredLine(L.FLAG_FACTION_ONLY:format(L[FACTION_LABEL_KEYS[entry.faction]]), COLOR.muted)
+	end
+end
+
+--- One line per step: "2. Bow · bows before %t." (chain steps also show their pause).
+local function AddCustomLines(entry)
+	local def = entry.def
+	AddColoredLine(L["TOOLTIP_MODE_" .. def.mode:upper()], COLOR.muted)
+	local ctx = ns.Runner:TextContext()
+	for index, step in ipairs(def.steps) do
+		local parts = {}
+		local emote = step.token and ns.catalog and ns.catalog.byToken[step.token]
+		if emote then
+			parts[#parts + 1] = emote.name
+		end
+		local sendsText = def.mode ~= ns.Custom.MODE.CHAIN or index == 1
+		local text = sendsText and ns.Custom.ResolveText(step, ctx)
+		if text then
+			parts[#parts + 1] = text
+		end
+		local line = table.concat(parts, " · ")
+		if def.mode == ns.Custom.MODE.CHAIN and step.delay then
+			line = L.TOOLTIP_STEP_DELAY:format(step.delay, line)
+		end
+		if #def.steps > 1 then
+			line = index .. ". " .. line
+		end
+		AddColoredLine(line, COLOR.text, true)
+	end
+end
+
 function EmoteButton.ShowTooltip(button)
 	local data = button.data
 	if not data or data.kind ~= "emote" then
 		return
 	end
 	local entry = data.entry
+	local isCustom = entry.kind == "custom"
 	GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
 	GameTooltip_SetTitle(GameTooltip, entry.name)
-	AddColoredLine(entry.command, COLOR.text)
-	if #entry.aliases > 0 then
-		AddColoredLine(L.TOOLTIP_ALIASES:format(table.concat(entry.aliases, ", ")), COLOR.muted, true)
+	if isCustom then
+		AddCustomLines(entry)
+	else
+		AddGameEmoteLines(entry)
 	end
 	if entry.animated then
 		AddColoredLine(L.FLAG_ANIMATED, COLOR.animated)
@@ -207,10 +278,7 @@ function EmoteButton.ShowTooltip(button)
 	if entry.voice then
 		AddColoredLine(L.FLAG_VOICE, COLOR.voice)
 	end
-	if entry.faction then
-		AddColoredLine(L.FLAG_FACTION_ONLY:format(L[FACTION_LABEL_KEYS[entry.faction]]), COLOR.muted)
-	end
-	local position = ns.Usage.GetFavoritePosition(ns.db, entry.token)
+	local position = ns.Usage.GetFavoritePosition(ns.db, entry.key)
 	local keyText = ns.Bindings.GetFavoriteKeyText(position)
 	if keyText then
 		AddColoredLine(L.TOOLTIP_SHORTCUT:format(keyText), COLOR.accent)
@@ -218,19 +286,24 @@ function EmoteButton.ShowTooltip(button)
 	local inWheels = {}
 	for index = 1, ns.Wheels.COUNT do
 		local wheel = ns.Wheels.Get(ns.db, index)
-		if wheel and ns.Wheels.Find(wheel, entry.token) then
+		if wheel and ns.Wheels.Find(wheel, entry.key) then
 			inWheels[#inWheels + 1] = index
 		end
 	end
 	if #inWheels > 0 then
 		AddColoredLine(L.TOOLTIP_IN_WHEELS:format(table.concat(inWheels, ", ")), COLOR.accent)
 	end
-	if ns.db.debug.restricted and ns.db.debug.restricted[entry.token] then
+	if not isCustom and ns.db.debug.restricted and ns.db.debug.restricted[entry.token] then
 		GameTooltip:AddLine(L.FLAG_RESTRICTED, 1, 0.3, 0.3, true)
 	end
 	if ns.WheelEditor:IsShown() then
 		local wheelIndex, slot = ns.WheelEditor:GetTarget()
 		GameTooltip_AddInstructionLine(GameTooltip, L.TOOLTIP_CLICK_ASSIGN:format(slot, wheelIndex))
+		GameTooltip_AddInstructionLine(GameTooltip, L.TOOLTIP_SHIFT_CLICK_PERFORM)
+	elseif ns.Editor:IsShown() then
+		if not isCustom then
+			GameTooltip_AddInstructionLine(GameTooltip, L.TOOLTIP_CLICK_STEP:format(ns.Editor:GetTargetStep()))
+		end
 		GameTooltip_AddInstructionLine(GameTooltip, L.TOOLTIP_SHIFT_CLICK_PERFORM)
 	else
 		GameTooltip_AddInstructionLine(GameTooltip, L.TOOLTIP_CLICK)
