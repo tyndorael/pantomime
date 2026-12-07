@@ -66,6 +66,7 @@ const shapes = {
 	roundedStroke: (x0, y0, x1, y1, r, width) => (x, y) =>
 		Math.abs(roundedRectDistance(x, y, x0, y0, x1, y1, r)) <= width / 2,
 	minus: (a, b) => (x, y) => a(x, y) && !b(x, y),
+	roundedFill: (x0, y0, x1, y1, r) => (x, y) => roundedRectDistance(x, y, x0, y0, x1, y1, r) <= 0,
 };
 
 const STAR = [
@@ -99,6 +100,21 @@ const ICONS = {
 		}),
 	],
 	Logo: [shapes.roundedStroke(5, 2.5, 19, 21.5, 3.5, 2.4), shapes.polygon(scaled(STAR, 0.5, 12, 12))],
+	// Panel view toggle: four tiles (grid view) and three rows (list view).
+	ViewGrid: [
+		shapes.roundedFill(4, 4, 11, 11, 1.8),
+		shapes.roundedFill(13, 4, 20, 11, 1.8),
+		shapes.roundedFill(4, 13, 11, 20, 1.8),
+		shapes.roundedFill(13, 13, 20, 20, 1.8),
+	],
+	ViewList: [
+		shapes.roundedFill(4, 5, 7.5, 8.5, 1),
+		shapes.roundedFill(4, 10.25, 7.5, 13.75, 1),
+		shapes.roundedFill(4, 15.5, 7.5, 19, 1),
+		shapes.polyline([[10.5, 6.75], [20, 6.75]], 2.2),
+		shapes.polyline([[10.5, 12], [20, 12]], 2.2),
+		shapes.polyline([[10.5, 17.25], [20, 17.25]], 2.2),
+	],
 	Plus: [shapes.polyline([[12, 4.5], [12, 19.5]], 2.6), shapes.polyline([[4.5, 12], [19.5, 12]], 2.6)],
 	Check: [shapes.polyline([[5, 12.5], [10, 17.5], [19, 6.5]], 2.8)],
 	// Three dots on a line: a sequence of steps.

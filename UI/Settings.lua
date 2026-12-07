@@ -130,6 +130,12 @@ local function Register()
 	AddHeader(L.SETTINGS_SECTION_PANEL)
 	AddCheckbox("openAtCursor", L.SETTINGS_OPEN_AT_CURSOR, L.SETTINGS_OPEN_AT_CURSOR_TOOLTIP, defaults.openAtCursor)
 	AddCheckbox("closeAfterPerform", L.SETTINGS_CLOSE_AFTER, L.SETTINGS_CLOSE_AFTER_TOOLTIP, defaults.closeAfterPerform)
+	AddDropdown("viewMode", L.SETTINGS_VIEW, L.SETTINGS_VIEW_TOOLTIP, defaults.viewMode, {
+		{ "list", L.SETTINGS_VIEW_LIST },
+		{ "grid", L.SETTINGS_VIEW_GRID },
+	}, function(value)
+		ns.Panel:SetViewMode(value)
+	end)
 	AddDropdown("sortMode", L.SETTINGS_SORT, L.SETTINGS_SORT_TOOLTIP, defaults.sortMode, {
 		{ "alpha", L.SETTINGS_SORT_ALPHA },
 		{ "usage", L.SETTINGS_SORT_USAGE },

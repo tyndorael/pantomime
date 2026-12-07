@@ -3,7 +3,15 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [Unreleased] (1.1.0)
+
+### Added
+
+- Grid view: emotes as tiles (glyph, name, 1-9 keycap and flag icons) that reflow to the panel width.
+  Switch with the button in the title bar or in Options > AddOns > Pantomime > View; the choice is saved.
+  Arrows move in both directions; headers in the "All" tab stay collapsible.
+
+## [1.0.0] (not yet released)
 
 ### Added
 

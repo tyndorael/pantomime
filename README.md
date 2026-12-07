@@ -19,6 +19,7 @@ favorite hotkeys, custom roleplay emotes and sequences. Localized, dependency-fr
 - **Search as you type** over names and aliases; Enter performs the first match.
 - **Tabs**: Favorites, Recent, Animated, Voice, All (collapsible categories) and Custom. Icons mark
   animated, voice and sequence emotes (always an icon, never color alone).
+- **List or grid**: rows with commands and aliases, or a grid of tiles that fits more emotes on screen.
 - **Full keyboard control**: arrows to move, Enter to perform, 1-9 for the numbered rows, Shift+Enter or
   Shift+click to keep the panel open, ESC to close.
 - **Target aware**: the header shows your target, and emotes are aimed at it.

@@ -9,6 +9,8 @@ local L = ns.L
 local Theme = ns.Theme
 local COLOR = Theme.COLOR
 
+local Grid = ns.Grid
+
 local Panel = {}
 ns.Panel = Panel
 
@@ -41,7 +43,13 @@ local state = {
 	selected = 0, -- rowIndex of the selected emote row
 	rowEntries = {}, -- rowIndex -> catalog entry
 	hotkeys = {}, -- 1..9 -> catalog entry of the numbered visible rows
+	elements = {}, -- what the ScrollBox shows: list rows, or headers + tile rows in the grid view
+	stride = 1, -- tiles per row in the grid view
 }
+
+local function IsGrid()
+	return ns.db.settings.viewMode == "grid"
+end
 
 local function Clamp(value, minValue, maxValue)
 	return math.max(minValue, math.min(maxValue, value))
@@ -187,7 +195,20 @@ local function UpdateEmptyText(count)
 	frame.EmptyText:Show()
 end
 
---- Numbers the first fully visible emote rows 1..9 and remembers which entry each number runs.
+--- Calls func(cell) for every emote shown: list rows, or the tiles of the grid rows.
+local function ForEachCell(func)
+	frame.ScrollBox:ForEachFrame(function(element)
+		if element.tiles then
+			if element.data and element.data.kind == "tiles" then
+				ns.EmoteTile.ForEachTile(element, func)
+			end
+		elseif element.data and element.data.kind == "emote" then
+			func(element)
+		end
+	end)
+end
+
+--- Numbers the first fully visible emotes 1..9 and remembers which entry each number runs.
 local function UpdateHotkeys()
 	wipe(state.hotkeys)
 	if not frame then
@@ -196,14 +217,11 @@ local function UpdateHotkeys()
 	local box = frame.ScrollBox
 	local top, bottom = box:GetTop(), box:GetBottom()
 	local visible = {}
-	box:ForEachFrame(function(button)
-		local data = button.data
-		if data and data.kind == "emote" then
-			ns.EmoteButton.SetHotkey(button, nil)
-			local rowTop, rowBottom = button:GetTop(), button:GetBottom()
-			if top and rowTop and rowTop <= top + 1 and rowBottom >= bottom - 1 then
-				visible[#visible + 1] = button
-			end
+	ForEachCell(function(button)
+		ns.EmoteButton.SetHotkey(button, nil)
+		local rowTop, rowBottom = button:GetTop(), button:GetBottom()
+		if top and rowTop and rowTop <= top + 1 and rowBottom >= bottom - 1 then
+			visible[#visible + 1] = button
 		end
 	end)
 	table.sort(visible, function(a, b)
@@ -216,10 +234,8 @@ local function UpdateHotkeys()
 end
 
 local function UpdateSelectionVisuals()
-	frame.ScrollBox:ForEachFrame(function(button)
-		if button.data and button.data.kind == "emote" then
-			button.Selected:SetShown(Panel:IsSelected(button.data))
-		end
+	ForEachCell(function(button)
+		button.Selected:SetShown(Panel:IsSelected(button.data))
 	end)
 end
 
@@ -402,6 +418,11 @@ local function OnSearchArrowPressed(_, key)
 		Panel:MoveSelection(-1)
 	elseif key == "DOWN" then
 		Panel:MoveSelection(1)
+	elseif IsGrid() and key == "LEFT" then
+		-- The search box cursor moves as well; harmless, and the selection is what the grid needs.
+		Panel:MoveSelectionBy(-1)
+	elseif IsGrid() and key == "RIGHT" then
+		Panel:MoveSelectionBy(1)
 	end
 end
 
@@ -504,6 +525,23 @@ local function CreateTitleBar(f)
 		ns.Editor:Open()
 	end)
 	new:SetPoint("RIGHT", share, "LEFT", -6, 0)
+
+	-- List/grid toggle: the icon shows the view a click switches to.
+	local view = Theme.CreateIconButton(f, "ViewGrid", 26, 15)
+	view:SetPoint("RIGHT", new, "LEFT", -6, 0)
+	view:SetScript("OnClick", function()
+		Panel:SetViewMode(IsGrid() and "list" or "grid")
+	end)
+	view:HookScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+		GameTooltip_SetTitle(GameTooltip, IsGrid() and L.VIEW_LIST or L.VIEW_GRID)
+		GameTooltip_AddInstructionLine(GameTooltip, L.VIEW_TOGGLE_TOOLTIP)
+		GameTooltip:Show()
+	end)
+	view:HookScript("OnLeave", function()
+		GameTooltip:Hide()
+	end)
+	f.ViewButton = view
 
 	local divider = f:CreateTexture(nil, "ARTWORK")
 	divider:SetHeight(1)
@@ -615,10 +653,34 @@ local function CreateList(f)
 	scrollBar:SetPoint("TOPLEFT", scrollBox, "TOPRIGHT", 4, 0)
 	scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 4, 0)
 
+	-- One linear view for both layouts: list rows and headers are Buttons, a grid row is a Frame of tiles.
 	local view = CreateScrollBoxListLinearView()
-	view:SetElementExtent(ns.EmoteButton.ROW_HEIGHT)
-	view:SetElementInitializer("Button", ns.EmoteButton.Init)
+	view:SetElementFactory(function(factory, data)
+		if data.kind == "tiles" then
+			factory("Frame", ns.EmoteTile.InitRow)
+		else
+			factory("Button", ns.EmoteButton.Init)
+		end
+	end)
+	view:SetElementExtentCalculator(function(_, data)
+		if data.kind == "tiles" then
+			return ns.EmoteTile.HEIGHT + Grid.GAP
+		end
+		return ns.EmoteButton.ROW_HEIGHT
+	end)
 	ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, view)
+
+	-- Resizing the panel: re-chunk when the number of columns changes, else just stretch the tiles.
+	scrollBox:HookScript("OnSizeChanged", function(self, width)
+		if not IsGrid() or not Panel:IsShown() then
+			return
+		end
+		if Grid.Stride(width) ~= state.stride then
+			Panel:Refresh(true)
+		else
+			self:ForEachFrame(ns.EmoteTile.LayoutRow)
+		end
+	end)
 
 	local events = ScrollBoxListMixin.Event
 	for _, event in ipairs({ events.OnLayout, events.OnScroll, events.OnDataRangeChanged }) do
@@ -643,7 +705,13 @@ local function CreateFooter(f)
 	hint:SetPoint("BOTTOMRIGHT", -30, 11)
 	hint:SetJustifyH("LEFT")
 	hint:SetWordWrap(false)
-	hint:SetText(L.PANEL_HINT)
+	f.Hint = hint
+end
+
+--- Footer hint and title bar icon for the current view.
+local function UpdateViewVisuals()
+	frame.Hint:SetText(IsGrid() and L.PANEL_HINT_GRID or L.PANEL_HINT)
+	frame.ViewButton.Icon:SetTexture(Theme.TexturePath(IsGrid() and "ViewList" or "ViewGrid"))
 end
 
 local function CreateResizeGrip(f)
@@ -712,6 +780,7 @@ local function GetFrame()
 		Panel:ApplyScale()
 		state.tab = TAB_INDEX[ns.db.settings.lastTab] and ns.db.settings.lastTab or "FAVORITES"
 		UpdateTabs()
+		UpdateViewVisuals()
 	end
 	return frame
 end
@@ -732,6 +801,11 @@ function Panel:Refresh(retainScroll)
 		return
 	end
 	local elements = BuildElements()
+	if IsGrid() then
+		state.stride = Grid.Stride(frame.ScrollBox:GetWidth())
+		elements = Grid.Chunk(elements, state.stride)
+	end
+	state.elements = elements
 	local count = #state.rowEntries
 	state.selected = Clamp(state.selected, math.min(1, count), count)
 	local scrollMode = retainScroll and ScrollBoxConstants.RetainScrollPosition
@@ -739,6 +813,20 @@ function Panel:Refresh(retainScroll)
 	frame.ScrollBox:SetDataProvider(CreateDataProvider(elements), scrollMode)
 	UpdateEmptyText(#elements)
 	UpdateHotkeys()
+end
+
+--- "list" or "grid". Keeps the selected emote and scrolls back to it.
+function Panel:SetViewMode(mode)
+	if mode ~= "grid" then
+		mode = "list"
+	end
+	ns.db.settings.viewMode = mode
+	if not frame then
+		return
+	end
+	UpdateViewVisuals()
+	self:Refresh(false)
+	self:MoveSelectionBy(0)
 end
 
 function Panel:SelectTab(id)
@@ -757,17 +845,35 @@ function Panel:SelectTab(id)
 	self:Refresh(false)
 end
 
-function Panel:MoveSelection(delta)
+--- Selects rowIndex `index` and scrolls its row (or its tile row) into view.
+local function Select(index)
 	local count = #state.rowEntries
 	if not frame or count == 0 then
 		return
 	end
-	state.selected = Clamp(state.selected + delta, 1, count)
+	state.selected = Clamp(index, 1, count)
 	UpdateSelectionVisuals()
 	local selected = state.selected
 	frame.ScrollBox:ScrollToElementDataByPredicate(function(data)
+		if data.kind == "tiles" then
+			return selected >= data.first and selected <= data.last
+		end
 		return data.rowIndex == selected
 	end, ScrollBoxConstants.AlignNearest)
+end
+
+--- Up (-1) / Down (+1): the previous or next row; in the grid, the same column of the next tile row.
+function Panel:MoveSelection(delta)
+	if IsGrid() then
+		Select(Grid.MoveVertical(state.elements, state.selected, delta))
+	else
+		Select(state.selected + delta)
+	end
+end
+
+--- Moves the selection by `delta` emotes in keyboard order (Left/Right in the grid).
+function Panel:MoveSelectionBy(delta)
+	Select(state.selected + delta)
 end
 
 --- Performs an emote from a click or key press (hardware event). keepOpen comes from Shift.

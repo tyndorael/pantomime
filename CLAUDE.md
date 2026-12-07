@@ -119,9 +119,11 @@ Core/      Init.lua (ns, DB defaults/migrations)  Events.lua (dispatcher + lifec
            Catalog.lua (pure)  Usage.lua (pure: recents, counts, favorites)  Performer.lua (chat gateway)
            Diagnostics.lua (/panto debug, /panto test)  Commands.lua (slash + Addon Compartment)
            Wheels.lua (pure: wheel data + slot geometry)  Custom.lua (pure: custom emotes, %t/%n/%f text)
+           Grid.lua (pure: grid stride, rows, Up/Down moves)
            Sequence.lua (pure: step/chain planning)  Share.lua (pure: JSON export/import, never runs code)
            Runner.lua (key lookup, performs entries, plays chains on C_Timer)
-UI/        Theme.lua (palette, fonts, shapes; loads first)  Panel.lua  EmoteButton.lua (rows)  Bindings.lua
+UI/        Theme.lua (palette, fonts, shapes; loads first)  Panel.lua  EmoteButton.lua (rows)
+           EmoteTile.lua (grid tiles; settings.viewMode "list"/"grid")  Bindings.lua
            Wheel.lua (radial)  WheelEditor.lua + Editor.lua (drawers beside the panel, one at a time)
            ShareDialog.lua (export/import)  SequenceToast.lua (playing chain; ESC stops)  ChatButton.lua
            FloatingButton.lua (optional, draggable)  Settings.lua (Options > AddOns, proxy settings)

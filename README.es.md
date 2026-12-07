@@ -21,6 +21,8 @@ gratis.
 - **Búsqueda mientras escribes** en nombres y alias; Enter ejecuta la primera coincidencia.
 - **Pestañas**: Favoritos, Recientes, Animados, Voz, Todos (categorías plegables) y Propios. Los emotes
   animados, con voz y las secuencias llevan un ícono (nunca solo un color).
+- **Lista o cuadrícula**: filas con comandos y alias, o una cuadrícula de casillas que muestra más emotes a la
+  vez.
 - **Control total con teclado**: flechas para moverte, Enter para ejecutar, 1-9 para las filas
   numeradas, Shift+Enter o Shift+clic para no cerrar el panel, ESC para cerrarlo.
 - **Usa tu objetivo**: el encabezado muestra tu objetivo y los emotes van dirigidos a él.
