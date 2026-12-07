@@ -1,0 +1,185 @@
+-- Generates Data/EmoteFlags.lua from the client's DB2 tables, exported as CSV by wago.tools.
+--
+-- 1. Download the tables of the Forever build (product "wowf" on wago.tools) into a git-ignored folder:
+--      B=1.60.1.71309; mkdir -p ref/db2/$B
+--      for t in EmotesText Emotes EmotesTextSound; do
+--        curl -sSL -o ref/db2/$B/$t.csv "https://wago.tools/db2/$t/csv?build=$B"; done
+--    The Forever tables lack a few tokens the client still lists (HUZZAH, QUACK, FORTHEALLIANCE...).
+--    Download the same three tables of the nearest Retail build too (product "wow", e.g. R=12.1.7.71319,
+--    into ref/db2/$R); those tokens are then filled from Retail and marked retail = true.
+-- 2. Run from the repository root:  luajit Tools/gen_emote_flags.lua ref/db2/$B $B [ref/db2/$R $R]
+--
+-- Mapping:
+--   EmotesText (ID, Name = token, EmoteID) -> Emotes (ID, AnimID, EmoteSpecProc, EmoteSpecProcParam)
+--   anim   = AnimID > 0 (an animation the character plays); animID = that AnimationData ID (preview)
+--   loop   = EmoteSpecProc 2 (a looping state such as DANCE)
+--   stance = EmoteSpecProcParam when EmoteSpecProc is 1 (stand-state change: SIT, SLEEP, KNEEL...)
+--   voice  = EmotesTextSound has at least one row for the EmotesText ID (some race/sex says it aloud)
+-- Every token of EmotesText is written, text-only ones as {}, so /panto debug can tell a token that is
+-- missing from the data apart from one that simply has no animation.
+-- Written in plain Lua 5.1 so it runs with any Lua; no WoW API.
+
+local SPEC_STANCE = 1
+local SPEC_LOOP = 2
+
+local function ReadCSV(path)
+	local file = assert(io.open(path, "rb"), "cannot open " .. path)
+	local text = file:read("*a"):gsub("\r\n", "\n")
+	file:close()
+	local rows, header = {}, nil
+	for line in text:gmatch("[^\n]+") do
+		local fields = {}
+		-- Fields may be quoted ("a, b" with "" for a quote); no field spans lines in these tables.
+		local position = 1
+		while position <= #line + 1 do
+			if line:sub(position, position) == '"' then
+				local value, finish = {}, position + 1
+				while true do
+					local quote = assert(line:find('"', finish, true), "unterminated quote: " .. line)
+					value[#value + 1] = line:sub(finish, quote - 1)
+					if line:sub(quote + 1, quote + 1) == '"' then
+						value[#value + 1] = '"'
+						finish = quote + 2
+					else
+						position = quote + 2 -- skip the closing quote and the comma
+						break
+					end
+				end
+				fields[#fields + 1] = table.concat(value)
+			else
+				local comma = line:find(",", position, true) or #line + 1
+				fields[#fields + 1] = line:sub(position, comma - 1)
+				position = comma + 1
+			end
+		end
+		if not header then
+			header = {}
+			for index, name in ipairs(fields) do
+				header[name] = index
+			end
+		else
+			local row = {}
+			for name, index in pairs(header) do
+				row[name] = fields[index]
+			end
+			rows[#rows + 1] = row
+		end
+	end
+	return rows
+end
+
+local dir, build, fallbackDir, fallbackBuild = arg[1], arg[2], arg[3], arg[4]
+if not dir or not build or (fallbackDir and not fallbackBuild) then
+	io.stderr:write("usage: luajit Tools/gen_emote_flags.lua <forever CSV folder> <build> [<retail folder> <build>]\n")
+	os.exit(1)
+end
+
+--- token -> flag entry for one set of tables.
+local function ReadFlags(folder)
+	local emotes = {}
+	for _, row in ipairs(ReadCSV(folder .. "/Emotes.csv")) do
+		emotes[row.ID] = row
+	end
+	local voiced = {}
+	for _, row in ipairs(ReadCSV(folder .. "/EmotesTextSound.csv")) do
+		voiced[row.EmotesTextID] = true
+	end
+	local result = {}
+	for _, row in ipairs(ReadCSV(folder .. "/EmotesText.csv")) do
+		local token = row.Name
+		assert(token:match("^[%u%d_]+$"), "unexpected token " .. tostring(token))
+		local emote = emotes[row.EmoteID]
+		local entry = {}
+		if emote then
+			local animID = tonumber(emote.AnimID) or 0
+			local spec = tonumber(emote.EmoteSpecProc) or 0
+			if animID > 0 then
+				entry.anim = true
+				entry.animID = animID
+				if spec == SPEC_LOOP then
+					entry.loop = true
+				end
+			end
+			if spec == SPEC_STANCE then
+				entry.stance = tonumber(emote.EmoteSpecProcParam)
+			end
+		end
+		if voiced[row.ID] then
+			entry.voice = true
+		end
+		result[token] = entry
+	end
+	return result
+end
+
+local flags = ReadFlags(dir)
+local fromRetail = 0
+if fallbackDir then
+	for token, entry in pairs(ReadFlags(fallbackDir)) do
+		if not flags[token] then
+			entry.retail = true
+			flags[token] = entry
+			fromRetail = fromRetail + 1
+		end
+	end
+end
+local tokens = {}
+for token in pairs(flags) do
+	tokens[#tokens + 1] = token
+end
+table.sort(tokens)
+
+local function Format(entry)
+	local parts = {}
+	for _, key in ipairs({ "anim", "voice", "loop", "animID", "stance", "retail" }) do
+		local value = entry[key]
+		if value ~= nil then
+			parts[#parts + 1] = key .. " = " .. tostring(value)
+		end
+	end
+	return #parts == 0 and "{}" or "{ " .. table.concat(parts, ", ") .. " }"
+end
+
+local out = {
+	"-- GENERATED by Tools/gen_emote_flags.lua from the DB2 tables EmotesText, Emotes and EmotesTextSound",
+	"-- of WoW: Forever build "
+		.. build
+		.. " (wago.tools product wowf)"
+		.. (fallbackBuild and (", plus tokens missing there from Retail " .. fallbackBuild) or "")
+		.. ".",
+	"-- Do not edit by hand: regenerate. token -> { anim, voice, loop, animID (AnimationData ID, used by the",
+	"-- preview), stance (stand state set by the emote), retail (only found in the Retail tables) }.",
+	"local _, ns = ...",
+	"",
+	"ns.Data = ns.Data or {}",
+	"",
+	'ns.Data.EMOTE_FLAGS_SOURCE = { product = "wowf", build = "'
+		.. build
+		.. '", fallback = '
+		.. (fallbackBuild and ('"' .. fallbackBuild .. '"') or "nil")
+		.. " }",
+	"",
+	"-- stylua: ignore",
+	"ns.Data.EmoteFlags = {",
+}
+local counts = { anim = 0, voice = 0, total = #tokens }
+for _, token in ipairs(tokens) do
+	local entry = flags[token]
+	counts.anim = counts.anim + (entry.anim and 1 or 0)
+	counts.voice = counts.voice + (entry.voice and 1 or 0)
+	out[#out + 1] = "\t" .. token .. " = " .. Format(entry) .. ","
+end
+out[#out + 1] = "}"
+out[#out + 1] = ""
+
+local file = assert(io.open("Data/EmoteFlags.lua", "wb"))
+file:write(table.concat(out, "\n"))
+file:close()
+print(
+	("Data/EmoteFlags.lua: %d tokens (%d from Retail), %d animated, %d with voice"):format(
+		counts.total,
+		fromRetail,
+		counts.anim,
+		counts.voice
+	)
+)

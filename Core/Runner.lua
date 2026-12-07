@@ -59,6 +59,10 @@ function Runner:ValidationOptions()
 	for _, category in ipairs(ns.Data.CATEGORY_ORDER) do
 		categories[category] = true
 	end
+	local icons = {}
+	for _, icon in ipairs(ns.Data.ICON_ORDER) do
+		icons[icon] = true
+	end
 	local wheelSizes = {}
 	for _, size in ipairs(ns.Wheels.SIZES) do
 		wheelSizes[size] = true
@@ -68,6 +72,7 @@ function Runner:ValidationOptions()
 			return ns.catalog ~= nil and ns.catalog.byToken[token] ~= nil
 		end,
 		categories = categories,
+		icons = icons,
 		wheelSizes = wheelSizes,
 	}
 end
@@ -82,6 +87,11 @@ function Runner:TextContext()
 		end
 	end
 	return { target = target, player = UnitName("player") }
+end
+
+--- Glyph name for any entry: a custom emote's own glyph, else the token's or its category's.
+function Runner:IconFor(entry)
+	return entry.icon or ns.Data.IconFor(entry.token, entry.category)
 end
 
 -- Progress --------------------------------------------------------------------------------------------

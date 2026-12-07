@@ -10,6 +10,7 @@ local function PrintHelp()
 	ns.Print(L.SLASH_HELP_WHEELS)
 	ns.Print(L.SLASH_HELP_WHEELMODE)
 	ns.Print(L.SLASH_HELP_CHATBUTTON)
+	ns.Print(L.SLASH_HELP_PREVIEW)
 	ns.Print(L.SLASH_HELP_NEW)
 	ns.Print(L.SLASH_HELP_EXPORT)
 	ns.Print(L.SLASH_HELP_IMPORT)
@@ -44,6 +45,9 @@ local SUBCOMMANDS = {
 		settings.chatButton = not settings.chatButton
 		ns.ChatButton:Update()
 		ns.Print(settings.chatButton and L.CHAT_BUTTON_SHOWN or L.CHAT_BUTTON_HIDDEN)
+	end,
+	preview = function()
+		ns.Preview:Toggle()
 	end,
 	reset = function()
 		ns.Panel:ResetLayout()

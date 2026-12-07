@@ -425,6 +425,7 @@ local function OnHide(self)
 	-- The editors change what a click does; never leave them silently on for the next time.
 	ns.WheelEditor:Close()
 	ns.Editor:Close()
+	ns.Preview:Release()
 end
 
 --- Square title bar button with a tooltip (title + instruction line).

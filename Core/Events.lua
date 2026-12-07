@@ -87,6 +87,7 @@ local function OnPlayerLogin()
 	ns.catalog = ns.Catalog.Build(_G, {
 		faction = UnitFactionGroup("player"),
 		categories = ns.Data.Categories,
+		flags = ns.Data.EmoteFlags,
 	})
 	Events:Fire("PANTOMIME_READY")
 end

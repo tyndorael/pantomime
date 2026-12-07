@@ -32,8 +32,13 @@ local function CreateSlot(parent)
 	slot:SetSize(SLOT_SIZE, SLOT_SIZE)
 	slot.Fill = Theme.CreateRounded(slot, "BACKGROUND", 0, SLOT_RADIUS, COLOR.surface)
 	slot.Border = Theme.CreateRounded(slot, "BACKGROUND", 1, SLOT_RADIUS, COLOR.line, 1, true)
+	-- Glyph above the name; the name may wrap to a second line below it.
+	local glyph = Theme.CreateIcon(slot, "GlyphBubble", 18, COLOR.muted)
+	glyph:SetPoint("CENTER", 0, 12)
+	glyph:Hide()
+	slot.Glyph = glyph
 	local label = Theme.CreateText(slot, "bold", 12)
-	label:SetPoint("CENTER")
+	label:SetPoint("TOP", glyph, "BOTTOM", 0, -3)
 	label:SetWidth(SLOT_SIZE - 10)
 	label:SetJustifyH("CENTER")
 	slot.Label = label
@@ -46,10 +51,12 @@ local function PaintSlot(slot, isHighlighted)
 		Theme.SetColor(slot.Fill, COLOR.accent)
 		Theme.SetColor(slot.Border, COLOR.accent)
 		Theme.SetTextColor(slot.Label, COLOR.ground)
+		Theme.SetColor(slot.Glyph, COLOR.ground)
 	elseif slot.key then
 		Theme.SetColor(slot.Fill, COLOR.surface, 0.95)
 		Theme.SetColor(slot.Border, COLOR.line)
 		Theme.SetTextColor(slot.Label, COLOR.text)
+		Theme.SetColor(slot.Glyph, COLOR.muted)
 	else
 		Theme.SetColor(slot.Fill, COLOR.ground, 0.35)
 		Theme.SetColor(slot.Border, isHighlighted and COLOR.muted or COLOR.line, 0.6)
@@ -95,6 +102,10 @@ local function Layout(wheelData)
 			slot.key = entry and key or nil
 			slot.entry = entry
 			slot.Label:SetText(entry and entry.name or "")
+			if entry then
+				slot.Glyph:SetTexture(Theme.TexturePath("Glyph" .. ns.Runner:IconFor(entry)))
+			end
+			slot.Glyph:SetShown(entry ~= nil)
 			if entry then
 				filled = filled + 1
 			end

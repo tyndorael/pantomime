@@ -9,6 +9,7 @@ describe("Core/Custom.lua", function()
 			return KNOWN[token] == true
 		end,
 		categories = { GREETINGS = true, OTHER = true },
+		icons = { Heart = true, Music = true },
 	}
 
 	before_each(function()
@@ -112,6 +113,17 @@ describe("Core/Custom.lua", function()
 			assert.are.equal("GREETINGS", def.category)
 			assert.are.same({ { token = "BOW", text = "bows before %t.", altText = "bows." } }, def.steps)
 			assert.is_nil(def.evil)
+		end)
+
+		it("keeps a known glyph and drops unknown or malformed ones", function()
+			local def = Custom.Normalize({ name = "X", icon = "Heart", steps = { { token = "WAVE" } } }, opts)
+			assert.are.equal("Heart", def.icon)
+			def = Custom.Normalize({ name = "X", icon = "Skull", steps = { { token = "WAVE" } } }, opts)
+			assert.is_nil(def.icon)
+			def = Custom.Normalize({ name = "X", icon = "Glyph/Heart", steps = { { token = "WAVE" } } }, opts)
+			assert.is_nil(def.icon)
+			def = Custom.Normalize({ name = "X", icon = 7, steps = { { token = "WAVE" } } }, opts)
+			assert.is_nil(def.icon)
 		end)
 
 		it("reports a missing name and an emote that does nothing", function()

@@ -1,7 +1,7 @@
 -- Custom emotes: the player's own roleplay emotes, step sequences and animation sequences.
 -- PURE MODULE: no WoW API calls. Functions take the store (PantomimeDB.custom) and plain tables.
 --
--- A custom emote is { id, name, category, mode, steps, resetAfter }:
+-- A custom emote is { id, name, icon, category, mode, steps, resetAfter } (icon: a glyph name or nil):
 --   mode "single": runs steps[1] (a token emote and/or an /e line).
 --   mode "steps":  each click or key press runs the next step; it starts over after resetAfter idle seconds.
 --   mode "chain":  one press runs steps[1] (emote + text), then plays the following steps' EMOTES on a timer.
@@ -198,7 +198,8 @@ end
 
 --- Returns a clean copy of a custom emote definition (unknown fields dropped, limits applied) and a list of
 --- blocking error codes: NAME_REQUIRED, NOTHING_TO_DO. Empty steps are removed.
---- opts.isToken(token) -> bool, opts.categories = set of valid category ids (both optional).
+--- opts.isToken(token) -> bool, opts.categories = set of valid category ids, opts.icons = set of glyph
+--- names (all optional).
 function Custom.Normalize(raw, opts)
 	opts = opts or {}
 	local errors = {}
@@ -215,6 +216,9 @@ function Custom.Normalize(raw, opts)
 	}
 	if type(raw.category) == "string" and (not opts.categories or opts.categories[raw.category]) then
 		def.category = raw.category
+	end
+	if type(raw.icon) == "string" and raw.icon:match("^%a+$") and (not opts.icons or opts.icons[raw.icon]) then
+		def.icon = raw.icon
 	end
 	if def.name == "" then
 		errors[#errors + 1] = "NAME_REQUIRED"
@@ -382,6 +386,7 @@ function Custom.BuildEntry(def, catalog)
 		key = Custom.KeyFor(def.id),
 		id = def.id,
 		name = def.name,
+		icon = def.icon, -- nil: the UI uses the category glyph
 		category = def.category or Custom.DEFAULT_CATEGORY,
 		mode = def.mode,
 		stepCount = #def.steps,

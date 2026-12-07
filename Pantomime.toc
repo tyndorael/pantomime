@@ -28,6 +28,8 @@ Core\Init.lua
 Core\Events.lua
 
 Data\Categories.lua
+Data\EmoteFlags.lua
+Data\Icons.lua
 
 Core\Catalog.lua
 Core\Usage.lua
@@ -44,6 +46,7 @@ UI\Theme.lua
 UI\Bindings.lua
 UI\EmoteButton.lua
 UI\Panel.lua
+UI\Preview.lua
 UI\Wheel.lua
 UI\WheelEditor.lua
 UI\Editor.lua

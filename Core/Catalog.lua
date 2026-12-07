@@ -92,7 +92,10 @@ local function NewEntry(token, opts, animated, voice)
 		seenKeys = {},
 		animated = animated[token] == true or extra.anim == true,
 		voice = voice[token] == true or extra.voice == true,
-		animID = extra.animID,
+		animID = extra.animID, -- AnimationData ID for the preview (Data/EmoteFlags.lua)
+		loop = extra.loop == true,
+		inData = opts.flags ~= nil and opts.flags[token] ~= nil,
+		retailOnly = extra.retail == true,
 		faction = FACTION_TOKENS[token],
 		posture = POSTURE_TOKENS[token] == true,
 		category = categories[token] or Catalog.DEFAULT_CATEGORY,

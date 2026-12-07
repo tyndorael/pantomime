@@ -24,6 +24,7 @@ ns.DB_DEFAULTS = {
 		floatingButton = false,
 		lastTab = "FAVORITES",
 		wheelClickToConfirm = false,
+		showPreview = true, -- animated preview beside the panel (UI/Preview.lua)
 	},
 	panel = {
 		-- point = { point, relativePoint, x, y }, width, height (filled when the player moves/resizes)

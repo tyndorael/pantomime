@@ -124,12 +124,32 @@ Core/      Init.lua (ns, DB defaults/migrations)  Events.lua (dispatcher + lifec
 UI/        Theme.lua (palette, fonts, shapes; loads first)  Panel.lua  EmoteButton.lua (rows)  Bindings.lua
            Wheel.lua (radial)  WheelEditor.lua + Editor.lua (drawers beside the panel, one at a time)
            ShareDialog.lua (export/import)  SequenceToast.lua (playing chain; ESC stops)  ChatButton.lua
-           TestPanel.lua  (+ Preview, Settings… in later phases)
+           Preview.lua (animated model card on row hover, Phase 4 spike)  TestPanel.lua  (+ Settings… later)
 Media/     Textures/*.tga (generated)  Fonts/*.ttf + OFL licenses
-Data/      Categories.lua, EmoteFlags (generated, Phase 4), Icons — enrichment only
-Tools/     gen_emote_flags.lua (Phase 4), gen_media.js (theme textures), syntax_check.lua
+Data/      Categories.lua  EmoteFlags.lua (generated)  Icons.lua (glyph per token/category) — enrichment only
+Tools/     gen_emote_flags.lua (DB2 CSV -> Data/EmoteFlags.lua), gen_media.js (theme textures + glyphs),
+           syntax_check.lua
 tests/     busted specs (*_spec.lua); fixtures/forever_tokens.lua = real token list of the forever build
 ```
+
+## Game data (Data/EmoteFlags.lua)
+
+- Generated, never edited by hand. Source: wago.tools DB2 CSVs of product `wowf` (Forever), with Retail
+  (`wow`) as fallback for tokens Forever's tables lack (marked `retail = true`, listed by `/panto debug`).
+  Tables: `EmotesText` (Name = token, EmoteID) → `Emotes` (AnimID, EmoteSpecProc 0 one-shot / 1 stance,
+  param = stand state / 2 looping) and `EmotesTextSound` (voice). Regenerate:
+
+  ```bash
+  # B = Forever build, R = Retail build (https://wago.tools/api/builds); CSVs go to ref/db2/<build>/ (ignored)
+  curl -o ref/db2/$B/EmotesText.csv "https://wago.tools/db2/EmotesText/csv?build=$B"   # + Emotes, EmotesTextSound
+  luajit Tools/gen_emote_flags.lua ref/db2/$B $B ref/db2/$R $R
+  ```
+- Glyphs (`Data/Icons.lua`): each glyph is `Media/Textures/Glyph<Name>.tga` with a locale key
+  `ICON_<NAME>`; custom emotes may store `icon` (validated against `ICON_ORDER`). `ns.Runner:IconFor(entry)`.
+- Preview (spike): `CreateFrame("PlayerModel")`, `SetUnit("player")`, `SetAnimation(animID)` (reapplied on
+  `OnModelLoaded`), replay through `OnAnimFinished` if the model has that script. Postures (stance) have no
+  animID and show no card. Created on first hover, `ClearModel` when the panel hides; `/panto preview`
+  toggles `settings.showPreview`. **Not yet seen in game.**
 
 ## Open questions (decided by the in-game `/panto test`)
 

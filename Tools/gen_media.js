@@ -65,6 +65,7 @@ const shapes = {
 	},
 	roundedStroke: (x0, y0, x1, y1, r, width) => (x, y) =>
 		Math.abs(roundedRectDistance(x, y, x0, y0, x1, y1, r)) <= width / 2,
+	minus: (a, b) => (x, y) => a(x, y) && !b(x, y),
 };
 
 const STAR = [
@@ -115,6 +116,53 @@ const ICONS = {
 	],
 	// Rounded triangle pointing right: a chain playing.
 	Play: [shapes.polygon([[7, 4.5], [19, 12], [7, 19.5]])],
+
+	// Emote glyphs (Data/Icons.lua): one per category plus a few specials. Named Glyph<Name>.
+	GlyphHand: [
+		...[7.5, 10.5, 13.5, 16.5].map((x, i) => shapes.polyline([[x, 12], [x, i === 0 || i === 3 ? 6 : 4]], 2.6)),
+		shapes.polygon([[6.2, 11], [17.8, 11], [17.8, 16], [15, 20.5], [9, 20.5], [6.2, 16.5]]),
+		shapes.polyline([[6.5, 16], [4, 12]], 2.6),
+	],
+	GlyphSmile: [
+		shapes.ring(12, 12, 8.5, 2.2),
+		shapes.disc(9, 10, 1.5),
+		shapes.disc(15, 10, 1.5),
+		shapes.arc(12, 12, 4.5, 0.5, Math.PI - 0.5, 2),
+	],
+	GlyphLaugh: [
+		shapes.ring(12, 12, 8.5, 2.2),
+		shapes.arc(9, 10.5, 1.8, Math.PI + 0.3, 2 * Math.PI - 0.3, 1.6),
+		shapes.arc(15, 10.5, 1.8, Math.PI + 0.3, 2 * Math.PI - 0.3, 1.6),
+		shapes.minus(shapes.disc(12, 13, 4.5), (x, y) => y < 13.5),
+	],
+	GlyphDrop: [shapes.disc(12, 14.5, 5.5), shapes.polygon([[12, 3], [7, 12.5], [17, 12.5]])],
+	GlyphHeart: [
+		shapes.disc(8.8, 9.5, 4.4),
+		shapes.disc(15.2, 9.5, 4.4),
+		shapes.polygon([[4.6, 11], [19.4, 11], [12, 20]]),
+	],
+	GlyphBolt: [shapes.polygon([[13.5, 2.5], [5.5, 13.5], [11.5, 13.5], [10, 21.5], [18.5, 10], [12.5, 10]])],
+	GlyphSpark: [
+		shapes.polygon([[12, 2.5], [14, 10], [21.5, 12], [14, 14], [12, 21.5], [10, 14], [2.5, 12], [10, 10]]),
+	],
+	GlyphSeat: [
+		shapes.polyline([[7.5, 4], [7.5, 20]], 2.4),
+		shapes.polyline([[7.5, 13], [17, 13], [17, 20]], 2.4),
+	],
+	GlyphShield: [
+		shapes.polyline([[12, 3], [19, 6], [19, 12], [12, 21], [5, 12], [5, 6], [12, 3]], 2.2),
+		shapes.polyline([[12, 7], [12, 16]], 2),
+	],
+	GlyphBubble: [
+		shapes.roundedStroke(3.5, 4.5, 20.5, 16, 4, 2.2),
+		shapes.polygon([[7, 15], [11, 15], [6.5, 20.5]]),
+	],
+	GlyphMusic: [shapes.disc(8.5, 17.5, 3.3), shapes.polyline([[11.5, 17.5], [11.5, 4], [17.5, 7]], 2.4)],
+	GlyphMoon: [shapes.minus(shapes.disc(12, 12, 8.5), shapes.disc(16, 9, 7))],
+	GlyphFlag: [
+		shapes.polyline([[6, 3.5], [6, 21]], 2.2),
+		shapes.polygon([[6, 4], [19, 7.5], [6, 12.5]]),
+	],
 };
 
 // Rasterizing ----------------------------------------------------------------------------------------

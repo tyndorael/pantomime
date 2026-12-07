@@ -16,6 +16,7 @@ local PAD = 14
 local PILL_SIZE = 22
 local PILL_GAP = 4
 local CATEGORY_WIDTH = 112
+local ICON_BUTTON_SIZE = 30
 
 local MODE_INDEX = { single = 1, steps = 2, chain = 3 }
 
@@ -157,6 +158,10 @@ local function Refresh()
 
 	frame.Title:SetText(draft.id and L.EDITOR_TITLE_EDIT or L.EDITOR_TITLE_NEW)
 	frame.Category.Label:SetText(L["CATEGORY_" .. draft.category] or draft.category)
+	-- Own glyph in full text color; the automatic one (the category's) in muted.
+	local glyph = draft.icon or ns.Data.IconFor(nil, draft.category)
+	frame.IconButton.Glyph:SetTexture(Theme.TexturePath("Glyph" .. glyph))
+	Theme.SetColor(frame.IconButton.Glyph, draft.icon and COLOR.text or COLOR.muted)
 	frame.ModeTabs:SetSelected(MODE_INDEX[draft.mode])
 	frame.ModeHelp:SetText(L["EDITOR_MODE_HELP_" .. draft.mode:upper()])
 
@@ -261,6 +266,39 @@ local function OpenCategoryMenu(owner)
 	end)
 end
 
+--- Menu label with the glyph drawn inline, tinted like the panel rows.
+local function GlyphMenuText(icon, text)
+	local r, g, b = COLOR.text:GetRGB()
+	return ("|T%s:16:16:0:0:32:32:0:32:0:32:%d:%d:%d|t  %s"):format(
+		Theme.TexturePath("Glyph" .. icon),
+		math.floor(r * 255 + 0.5),
+		math.floor(g * 255 + 0.5),
+		math.floor(b * 255 + 0.5),
+		text
+	)
+end
+
+local function OpenIconMenu(owner)
+	MenuUtil.CreateContextMenu(owner, function(_, root)
+		local automatic = ns.Data.IconFor(nil, state.draft.category)
+		root:CreateRadio(GlyphMenuText(automatic, L.ICON_AUTOMATIC), function()
+			return state.draft.icon == nil
+		end, function()
+			state.draft.icon = nil
+			Refresh()
+		end)
+		root:CreateDivider()
+		for _, icon in ipairs(ns.Data.ICON_ORDER) do
+			root:CreateRadio(GlyphMenuText(icon, L["ICON_" .. icon:upper()]), function()
+				return state.draft.icon == icon
+			end, function()
+				state.draft.icon = icon
+				Refresh()
+			end)
+		end
+	end)
+end
+
 -- Frame -----------------------------------------------------------------------------------------------
 
 local function CreatePill(parent, index)
@@ -298,8 +336,25 @@ end
 local function CreateIdentity(f)
 	local nameLabel = Theme.CreateLabel(f, L.EDITOR_NAME)
 	nameLabel:SetPoint("TOPLEFT", PAD, -62)
+	local icon = Theme.CreateButton(f, "", false)
+	icon:SetSize(ICON_BUTTON_SIZE, ICON_BUTTON_SIZE)
+	icon:SetPoint("TOPLEFT", PAD, -76)
+	icon.Glyph = Theme.CreateIcon(icon, "GlyphBubble", 16, COLOR.muted, "OVERLAY")
+	icon.Glyph:SetPoint("CENTER")
+	icon:SetScript("OnClick", OpenIconMenu)
+	icon:SetScript("OnEnter", function(button)
+		GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
+		GameTooltip_SetTitle(GameTooltip, L.EDITOR_ICON)
+		GameTooltip_AddInstructionLine(GameTooltip, L.EDITOR_ICON_HINT)
+		GameTooltip:Show()
+	end)
+	icon:SetScript("OnLeave", function()
+		GameTooltip:Hide()
+	end)
+	f.IconButton = icon
+
 	local name = Theme.CreateEditBox(f, Custom.MAX_NAME)
-	name:SetPoint("TOPLEFT", PAD, -76)
+	name:SetPoint("TOPLEFT", icon, "TOPRIGHT", 6, 0)
 	name:SetPoint("TOPRIGHT", -PAD - CATEGORY_WIDTH - 8, -76)
 	name.Placeholder:SetText(L.EDITOR_NAME_PLACEHOLDER)
 	name.onChange = function(box, userInput)

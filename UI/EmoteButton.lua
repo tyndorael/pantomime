@@ -14,7 +14,10 @@ local FLAG_SIZE = 20
 local FLAG_ICON_SIZE = 12
 local FLAG_GAP = 4
 local KEYCAP_SIZE = 20
-local NAME_X = 34
+local HEADER_NAME_X = 34
+local GLYPH_X = 34
+local GLYPH_SIZE = 16
+local NAME_X = 58
 
 local FACTION_LABEL_KEYS = { Alliance = "FACTION_ALLIANCE", Horde = "FACTION_HORDE" }
 
@@ -24,10 +27,17 @@ end
 
 local function OnEnter(self)
 	EmoteButton.ShowTooltip(self)
+	local data = self.data
+	if data and data.kind == "emote" then
+		ns.Preview:ShowEntry(data.entry)
+	else
+		ns.Preview:Hide()
+	end
 end
 
 local function OnLeave()
 	GameTooltip:Hide()
+	ns.Preview:Hide()
 end
 
 --- Flag badge: tinted rounded square plus an icon in the same color (icon + color, never color alone).
@@ -94,8 +104,13 @@ local function Setup(button)
 	chevron:SetPoint("LEFT", 10, 0)
 	button.Chevron = chevron
 
+	-- Emote glyph (Data/Icons.lua): the token's own or its category's, or the custom emote's choice.
+	local glyph = Theme.CreateIcon(button, "GlyphBubble", GLYPH_SIZE, COLOR.muted)
+	glyph:SetPoint("LEFT", GLYPH_X, 0)
+	glyph:Hide()
+	button.Glyph = glyph
+
 	local name = Theme.CreateText(button, "bold", 13)
-	name:SetPoint("LEFT", NAME_X, 0)
 	name:SetJustifyH("LEFT")
 	name:SetWordWrap(false)
 	button.Name = name
@@ -132,7 +147,10 @@ end
 local function InitHeader(button, data)
 	Theme.SetFont(button.Name, "display", 13)
 	Theme.SetTextColor(button.Name, COLOR.muted)
+	button.Name:ClearAllPoints()
+	button.Name:SetPoint("LEFT", HEADER_NAME_X, 0)
 	button.Name:SetText(L["CATEGORY_" .. data.category])
+	button.Glyph:Hide()
 	Theme.SetFont(button.Alias, "mono", 11)
 	button.Alias:SetText(data.count)
 	button.Alias:ClearAllPoints()
@@ -169,7 +187,12 @@ local function InitEmote(button, data)
 	local restricted = not isCustom and ns.db.debug.restricted and ns.db.debug.restricted[entry.token]
 	Theme.SetFont(button.Name, "bold", 13)
 	Theme.SetTextColor(button.Name, restricted and COLOR.muted or COLOR.text, restricted and 0.6 or 1)
+	button.Name:ClearAllPoints()
+	button.Name:SetPoint("LEFT", NAME_X, 0)
 	button.Name:SetText(entry.name)
+	button.Glyph:SetTexture(Theme.TexturePath("Glyph" .. ns.Runner:IconFor(entry)))
+	Theme.SetColor(button.Glyph, COLOR.muted, restricted and 0.5 or 1)
+	button.Glyph:Show()
 	if isCustom then
 		Theme.SetFont(button.Alias, "body", 11)
 		button.Alias:SetText(CustomDetail(entry))

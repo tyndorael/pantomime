@@ -98,14 +98,21 @@ end
 function Diagnostics:CollectInfo()
 	local version, build, buildDate, interface = GetBuildInfo()
 	local catalog = ns.catalog
-	local uncategorized = {}
+	local uncategorized, withoutData, retailOnly = {}, {}, {}
 	if catalog then
 		for _, entry in ipairs(catalog.list) do
 			if entry.category == ns.Catalog.DEFAULT_CATEGORY then
 				uncategorized[#uncategorized + 1] = entry.token
 			end
+			if not entry.inData then
+				withoutData[#withoutData + 1] = entry.token
+			elseif entry.retailOnly then
+				retailOnly[#retailOnly + 1] = entry.token
+			end
 		end
 		table.sort(uncategorized)
+		table.sort(withoutData)
+		table.sort(retailOnly)
 	end
 
 	local info = {
@@ -120,6 +127,9 @@ function Diagnostics:CollectInfo()
 		commandCount = catalog and catalog.commandCount or 0,
 		tokensWithoutCommands = catalog and catalog.tokensWithoutCommands or {},
 		uncategorized = uncategorized,
+		withoutData = withoutData, -- tokens Data/EmoteFlags.lua does not know (regenerate it)
+		retailOnly = retailOnly, -- tokens missing from the Forever DB2 tables: check that they work
+		flagsBuild = ns.Data.EMOTE_FLAGS_SOURCE and ns.Data.EMOTE_FLAGS_SOURCE.build,
 		api = {
 			PerformEmote = type(C_ChatInfo) == "table" and type(C_ChatInfo.PerformEmote) == "function",
 			SendChatMessage = type(C_ChatInfo) == "table" and type(C_ChatInfo.SendChatMessage) == "function",
@@ -141,6 +151,8 @@ function Diagnostics:PrintDebug()
 	ns.Print(L.DEBUG_COUNTS:format(info.tokenCount, info.commandCount))
 	ns.Print(L.DEBUG_NO_COMMANDS:format(ListTokens(info.tokensWithoutCommands)))
 	ns.Print(L.DEBUG_UNCATEGORIZED:format(#info.uncategorized, ListTokens(info.uncategorized)))
+	ns.Print(L.DEBUG_FLAGS:format(tostring(info.flagsBuild), #info.withoutData, ListTokens(info.withoutData)))
+	ns.Print(L.DEBUG_RETAIL_ONLY:format(#info.retailOnly, ListTokens(info.retailOnly)))
 	local api = info.api
 	ns.Print(
 		L.DEBUG_API:format(
