@@ -1,0 +1,5 @@
+# Donation links shown by GitHub's "Sponsor" button. This is one of the few places donation links may go
+# (also README.md and the CurseForge/Wago donation fields); never inside the addon.
+# Uncomment and fill in before the first release:
+# github: [<github-sponsors-user>]
+# ko_fi: <ko-fi-user>

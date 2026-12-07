@@ -100,7 +100,7 @@ local function PaintStepper()
 	local draft = state.draft
 	if draft.mode == Custom.MODE.CHAIN and state.step > 1 then
 		local step = CurrentStep()
-		step.delay = step.delay or Custom.DEFAULT_DELAY
+		step.delay = step.delay or ns.db.settings.chainDelay or Custom.DEFAULT_DELAY
 		stepper.Label:SetText(L.EDITOR_DELAY)
 		stepper.Value:SetText(L.EDITOR_SECONDS:format(step.delay))
 		stepper:Show()
@@ -217,8 +217,10 @@ local function Nudge(delta)
 	local draft = state.draft
 	if draft.mode == Custom.MODE.CHAIN and state.step > 1 then
 		local step = CurrentStep()
-		step.delay =
-			math.max(Custom.MIN_DELAY, math.min(Custom.MAX_DELAY, (step.delay or Custom.DEFAULT_DELAY) + delta))
+		step.delay = math.max(
+			Custom.MIN_DELAY,
+			math.min(Custom.MAX_DELAY, (step.delay or ns.db.settings.chainDelay or Custom.DEFAULT_DELAY) + delta)
+		)
 	elseif draft.mode == Custom.MODE.STEPS then
 		local value = (draft.resetAfter or Custom.DEFAULT_RESET) + delta
 		draft.resetAfter = math.max(Custom.MIN_RESET, math.min(Custom.MAX_RESET, value))

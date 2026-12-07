@@ -25,7 +25,10 @@ ns.DB_DEFAULTS = {
 		lastTab = "FAVORITES",
 		wheelClickToConfirm = false,
 		showPreview = true, -- animated preview beside the panel (UI/Preview.lua)
+		sortMode = "alpha", -- "alpha" or "usage": order of the Animated, Voice, All and Custom tabs
+		chainDelay = 2, -- seconds between the steps of a new animation sequence (editor default)
 	},
+	floating = {}, -- point = { point, relativePoint, x, y } of the floating button, once moved
 	panel = {
 		-- point = { point, relativePoint, x, y }, width, height (filled when the player moves/resizes)
 		collapsed = {}, -- category id -> true when folded in the "All" tab
@@ -132,6 +135,15 @@ function ns.PrepareDB(db, isCharDB)
 		ApplyDefaults(db, ns.DB_DEFAULTS)
 	end
 	return db
+end
+
+--- Empties a SavedVariables table in place and fills it with fresh defaults. The table itself is
+--- kept, so every reference to it (ns.db, the client's global) stays valid.
+function ns.ResetDB(db, isCharDB)
+	for key in pairs(db) do
+		db[key] = nil
+	end
+	return ns.PrepareDB(db, isCharDB)
 end
 
 --- Called once on ADDON_LOADED, when the client has restored the SavedVariables globals.

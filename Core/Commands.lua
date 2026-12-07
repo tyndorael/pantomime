@@ -11,6 +11,8 @@ local function PrintHelp()
 	ns.Print(L.SLASH_HELP_WHEELMODE)
 	ns.Print(L.SLASH_HELP_CHATBUTTON)
 	ns.Print(L.SLASH_HELP_PREVIEW)
+	ns.Print(L.SLASH_HELP_BUTTON)
+	ns.Print(L.SLASH_HELP_CONFIG)
 	ns.Print(L.SLASH_HELP_NEW)
 	ns.Print(L.SLASH_HELP_EXPORT)
 	ns.Print(L.SLASH_HELP_IMPORT)
@@ -45,6 +47,15 @@ local SUBCOMMANDS = {
 		settings.chatButton = not settings.chatButton
 		ns.ChatButton:Update()
 		ns.Print(settings.chatButton and L.CHAT_BUTTON_SHOWN or L.CHAT_BUTTON_HIDDEN)
+	end,
+	button = function()
+		local settings = ns.db.settings
+		settings.floatingButton = not settings.floatingButton
+		ns.FloatingButton:Update()
+		ns.Print(settings.floatingButton and L.FLOATING_BUTTON_SHOWN or L.FLOATING_BUTTON_HIDDEN)
+	end,
+	config = function()
+		ns.Settings:Open()
 	end,
 	preview = function()
 		ns.Preview:Toggle()
@@ -110,15 +121,20 @@ SLASH_PANTOMIME1 = "/panto"
 SLASH_PANTOMIME2 = "/pmime"
 SlashCmdList.PANTOMIME = HandleSlash
 
--- Addon Compartment (declared in Pantomime.toc). The client calls these with (addonName, ...).
-function Pantomime_OnAddonCompartmentClick()
-	ns.Panel:Toggle()
+-- Addon Compartment (declared in Pantomime.toc). The click gets (addonName, mouseButtonName).
+function Pantomime_OnAddonCompartmentClick(_, mouseButton)
+	if mouseButton == "RightButton" then
+		ns.Settings:Open()
+	else
+		ns.Panel:Toggle()
+	end
 end
 
 function Pantomime_OnAddonCompartmentEnter(_, button)
 	GameTooltip:SetOwner(button, "ANCHOR_LEFT")
 	GameTooltip_SetTitle(GameTooltip, L.ADDON_TITLE)
 	GameTooltip_AddInstructionLine(GameTooltip, L.COMPARTMENT_LEFT_CLICK)
+	GameTooltip_AddInstructionLine(GameTooltip, L.COMPARTMENT_RIGHT_CLICK)
 	GameTooltip:Show()
 end
 

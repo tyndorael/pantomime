@@ -85,6 +85,14 @@ end
 
 -- List contents ----------------------------------------------------------------------------------------
 
+--- Applies the "sort by" setting to a browsing list (favorites, recents and search keep their own order).
+local function Sorted(entries)
+	if ns.db.settings.sortMode == "usage" then
+		return ns.Usage.SortByUse(ns.charDB, entries)
+	end
+	return entries
+end
+
 local function AddEntries(elements, entries)
 	for _, entry in ipairs(entries) do
 		elements[#elements + 1] = { kind = "emote", entry = entry }
@@ -114,7 +122,7 @@ local function BuildAllTab(elements, catalog)
 			local collapsed = ns.db.panel.collapsed[category] == true
 			elements[#elements + 1] = { kind = "header", category = category, count = #entries, collapsed = collapsed }
 			if not collapsed then
-				AddEntries(elements, entries)
+				AddEntries(elements, Sorted(entries))
 			end
 		end
 	end
@@ -141,11 +149,11 @@ local function BuildElements()
 		elseif state.tab == "RECENT" then
 			AddEntries(elements, ns.Runner:ForKeys(ns.charDB.recent))
 		elseif state.tab == "CUSTOM" then
-			AddEntries(elements, ns.Runner:GetCustomList())
+			AddEntries(elements, Sorted(ns.Runner:GetCustomList()))
 		elseif state.tab == "ANIMATED" then
-			AddEntries(elements, ns.Catalog.Filter(catalog, IsAnimated))
+			AddEntries(elements, Sorted(ns.Catalog.Filter(catalog, IsAnimated)))
 		elseif state.tab == "VOICE" then
-			AddEntries(elements, ns.Catalog.Filter(catalog, IsVoice))
+			AddEntries(elements, Sorted(ns.Catalog.Filter(catalog, IsVoice)))
 		else
 			BuildAllTab(elements, catalog)
 		end

@@ -1,22 +1,99 @@
 # Pantomime
 
-Every emote in **World of Warcraft: Forever** one or two clicks away: a searchable panel, radial
-wheels, favorite hotkeys, custom roleplay emotes and step-by-step sequences. Localized, dependency-free
-and 100 % free.
+Every emote in **World of Warcraft: Forever** one or two clicks away: a searchable panel, radial wheels,
+favorite hotkeys, custom roleplay emotes and sequences. Localized, dependency-free and 100 % free.
 
-> Work in progress — Phase 0 (scaffolding). Full documentation, screenshots and the feature list arrive
-> with v1.0.
+[Leer en español](README.es.md)
 
-## Usage (current)
+<!-- Screenshots (add before the release):
+![Panel](docs/images/panel.png)
+![Emote wheel](docs/images/wheel.gif)
+![Custom emote editor](docs/images/editor.png)
+-->
 
-- `/panto` or `/pmime` — open or close the panel (ESC also closes it).
-- `/panto reset` — reset the panel position and scale.
-- Addon Compartment (minimap) — click Pantomime to open or close the panel.
+## Features
+
+- **Every emote, in your language.** The list is read from the game client itself, so new emotes appear
+  on their own and names, aliases and commands match your client. Emotes are grouped by role categories
+  (Greetings, Friendly, Laughter & fun, Emotions, Romance, Hostile, Actions, Postures, Combat & group).
+- **Search as you type** over names and aliases; Enter performs the first match.
+- **Tabs**: Favorites, Recent, Animated, Voice, All (collapsible categories) and Custom. Icons mark
+  animated, voice and sequence emotes (always an icon, never color alone).
+- **Full keyboard control**: arrows to move, Enter to perform, 1-9 for the numbered rows, Shift+Enter or
+  Shift+click to keep the panel open, ESC to close.
+- **Target aware**: the header shows your target, and emotes are aimed at it.
+- **Emote wheels**: up to 4 radial wheels with 4 to 12 slots each. Hold the key, aim, release. Or switch
+  to click to confirm.
+- **Favorite hotkeys**: bind keys to your first 10 favorites (Options > Keybindings > Pantomime).
+- **Custom emotes**: a game emote and/or an `/e` line with `%t` (target), `%n` (your name) and `%f`
+  (first name), with a separate line for when you have no target. Pick your own icon and category.
+- **Sequences**: step sequences (each press runs the next step) and animation sequences (one press plays
+  several emotes with pauses).
+- **Animated preview** (experimental): hover an emote to see your own character play it.
+- **Share**: export custom emotes, favorites and wheels as readable text and paste it in Discord.
+  Imports are validated and never run as code.
+- **Native options** (Options > AddOns > Pantomime), a chat button, an optional floating button and the
+  Addon Compartment entry.
+- Languages: English, Spanish (Spain and Latin America), Brazilian Portuguese, German and French.
+
+## What it does and does not do
+
+| Pantomime does | Pantomime does not |
+| --- | --- |
+| Perform an emote when you click, press a key or type a command | Emote on its own, on a timer or in reaction to events |
+| Play the emotes of a sequence you started, with pauses of at least 1 s | Loop emotes or repeat anything without you |
+| Send your `/e` text right after your click or key press | Send `/e` text after a pause (WoW does not allow it) |
+| Keep its own rate limit on top of the server's | Use secure buttons, libraries or hidden network messages |
+| Store everything in your SavedVariables | Read anything from combat or other players' data |
+
+### Why can't the `/e` text come after a pause?
+
+WoW only lets addons send chat text right after a click or a key press (a "hardware event"). Game emotes
+like `/wave` can be played by a sequence after a pause, but custom `/e` text can only be sent by the step
+you press. The editor warns you in amber when a line of text would not be sent.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `/panto` or `/pmime` | Open or close the panel |
+| `/panto <emote>` | Perform an emote or a custom emote by name, e.g. `/panto dance` |
+| `/panto wheel <1-4>` | Open a wheel |
+| `/panto wheels` | Choose the emotes of each wheel |
+| `/panto wheelmode` | Switch wheels between hold-and-release and click to confirm |
+| `/panto new` | Write a custom emote or sequence |
+| `/panto export` / `/panto import` | Share custom emotes, favorites and wheels |
+| `/panto stop` | Stop a playing sequence |
+| `/panto preview` | Turn the animated preview on or off |
+| `/panto chatbutton` / `/panto button` | Show or hide the chat button / floating button |
+| `/panto config` | Open the options |
+| `/panto reset` | Reset the panel position, size and scale |
+| `/panto debug` | Show and save diagnostic information (useful for bug reports) |
+| `/panto help` | List the commands |
+
+## Bug reports
+
+Open an issue on [GitHub](https://github.com/tyndorael/pantomime/issues) with what you did, what
+happened, your client language and the output of `/panto debug`.
+
+## Support the project
+
+Pantomime is and will stay completely free, with every feature for everyone. If you want to support its
+development, you can do it here, outside the game:
+
+<!-- Add the donation links before the release (also in .github/FUNDING.yml):
+- [GitHub Sponsors](https://github.com/sponsors/<user>)
+- [Ko-fi](https://ko-fi.com/<user>)
+-->
 
 ## Development
 
-See [CLAUDE.md](CLAUDE.md) for the technical rules. Lint with `luacheck .`, test with `busted`,
-format with `stylua .`.
+See [CLAUDE.md](CLAUDE.md) for the technical rules. Lint with `luacheck .`, test with `busted`, format
+with `stylua .`. Emote data is generated with `Tools/gen_emote_flags.lua` and theme textures with
+`node Tools/gen_media.js`.
+
+Releases: pushing a `vX.Y.Z` tag runs the [BigWigs packager](https://github.com/BigWigsMods/packager),
+which uploads to CurseForge and Wago.
 
 ## License
 

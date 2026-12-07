@@ -105,7 +105,10 @@ describe("Core/Share.lua", function()
 				"pantomime": 1,
 				"favorites": ["WAVE", "NUKE", "wave", "custom:9", 5],
 				"wheels": [{ "size": 5, "slots": ["WAVE"] }, { "size": 4, "slots": ["BOW", "NUKE", "", "DANCE"] }],
-				"custom": [{ "id": 3, "name": "", "steps": [{ "token": "WAVE" }] }, { "name": "Ok", "steps": [{ "text": "hi" }] }]
+				"custom": [
+					{ "id": 3, "name": "", "steps": [{ "token": "WAVE" }] },
+					{ "name": "Ok", "steps": [{ "text": "hi" }] }
+				]
 			}]]
 			local payload = Share.Parse(text, opts)
 			assert.are.same({ "WAVE" }, payload.favorites)

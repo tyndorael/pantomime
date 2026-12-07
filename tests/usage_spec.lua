@@ -63,4 +63,24 @@ describe("Core/Usage.lua", function()
 			assert.is_false(Usage.MoveFavorite(db, "NOPE", 1))
 		end)
 	end)
+
+	describe("SortByUse", function()
+		it("puts the most used first and keeps the input order on ties", function()
+			local charDB = { usage = { B = 3, C = 3, D = 1 } }
+			local entries = { { key = "A" }, { key = "B" }, { key = "C" }, { key = "D" } }
+			local sorted = Usage.SortByUse(charDB, entries)
+			local keys = {}
+			for i, entry in ipairs(sorted) do
+				keys[i] = entry.key
+			end
+			assert.are.same({ "B", "C", "D", "A" }, keys)
+			assert.are.equal("A", entries[1].key) -- the input list is not reordered
+		end)
+
+		it("works for a character without usage", function()
+			local sorted = Usage.SortByUse({}, { { key = "X" }, { key = "Y" } })
+			assert.are.equal("X", sorted[1].key)
+			assert.are.equal("Y", sorted[2].key)
+		end)
+	end)
 end)

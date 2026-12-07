@@ -53,6 +53,8 @@ UI\Editor.lua
 UI\ShareDialog.lua
 UI\SequenceToast.lua
 UI\ChatButton.lua
+UI\FloatingButton.lua
+UI\Settings.lua
 UI\TestPanel.lua
 
 Core\Commands.lua

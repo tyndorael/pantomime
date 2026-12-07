@@ -84,6 +84,11 @@ read_globals = {
 	"ScrollBoxConstants",
 	"ChatFrameMenuButton",
 	"ChatFrame1",
+	-- Options (Blizzard_Settings_Shared: Blizzard_Settings.lua, Blizzard_SettingControls.lua)
+	"Settings",
+	"CreateSettingsListSectionHeaderInitializer",
+	"CreateSettingsButtonInitializer",
+	"MinimalSliderWithSteppersMixin",
 	-- Key bindings
 	"GetBindingKey",
 	"GetBindingText",
@@ -99,4 +104,6 @@ read_globals = {
 
 files["tests/**/*_spec.lua"] = { std = "+busted" }
 files["tests/helpers/*.lua"] = { std = "+busted" }
+-- The locale spec fakes the client's GetLocale() while it loads each locale file.
+files["tests/locale_spec.lua"] = { std = "+busted", globals = { "GetLocale" } }
 files["Tools/**/*.lua"] = { read_globals = { "arg" } }

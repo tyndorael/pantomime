@@ -44,6 +44,13 @@ All notable changes to this project are documented here. The format follows
 - Animated preview (experimental): hovering an emote in the panel shows your character playing it in a
   card beside the panel. `/panto preview` turns it on or off.
 - `/panto debug` lists emotes the game data does not know and those taken from the Retail data.
+- Options in Options > AddOns > Pantomime (`/panto config`, or right-click in the Addon Compartment): open
+  at the cursor, close after an emote, sort by name or by use, scale, animated preview, wheel click to
+  confirm, default pause of sequences, chat and floating buttons, reset the panel or all data.
+- Optional floating button (`/panto button`): drag it anywhere; left-click opens the panel, right-click
+  the wheels.
+- "Most used" order for the Animated, Voice, All and Custom tabs.
+- Translations: Spanish (Spain and Latin America), Brazilian Portuguese, German and French.
 
 ### Changed
 

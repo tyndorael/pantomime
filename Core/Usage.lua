@@ -89,3 +89,23 @@ function Usage.MoveFavorite(db, token, delta)
 	end
 	return false
 end
+
+--- Copy of `entries` ordered by use on this character (most used first). Ties keep their input order,
+--- so an alphabetical list stays alphabetical among emotes used the same number of times.
+function Usage.SortByUse(charDB, entries)
+	local ranked = {}
+	for index, entry in ipairs(entries) do
+		ranked[index] = { entry = entry, index = index, count = Usage.GetCount(charDB, entry.key) }
+	end
+	table.sort(ranked, function(a, b)
+		if a.count ~= b.count then
+			return a.count > b.count
+		end
+		return a.index < b.index
+	end)
+	local sorted = {}
+	for index, item in ipairs(ranked) do
+		sorted[index] = item.entry
+	end
+	return sorted
+end

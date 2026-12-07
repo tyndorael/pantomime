@@ -124,12 +124,15 @@ Core/      Init.lua (ns, DB defaults/migrations)  Events.lua (dispatcher + lifec
 UI/        Theme.lua (palette, fonts, shapes; loads first)  Panel.lua  EmoteButton.lua (rows)  Bindings.lua
            Wheel.lua (radial)  WheelEditor.lua + Editor.lua (drawers beside the panel, one at a time)
            ShareDialog.lua (export/import)  SequenceToast.lua (playing chain; ESC stops)  ChatButton.lua
-           Preview.lua (animated model card on row hover, Phase 4 spike)  TestPanel.lua  (+ Settings… later)
+           FloatingButton.lua (optional, draggable)  Settings.lua (Options > AddOns, proxy settings)
+           Preview.lua (animated model card on row hover, Phase 4 spike)  TestPanel.lua
 Media/     Textures/*.tga (generated)  Fonts/*.ttf + OFL licenses
 Data/      Categories.lua  EmoteFlags.lua (generated)  Icons.lua (glyph per token/category) — enrichment only
 Tools/     gen_emote_flags.lua (DB2 CSV -> Data/EmoteFlags.lua), gen_media.js (theme textures + glyphs),
            syntax_check.lua
-tests/     busted specs (*_spec.lua); fixtures/forever_tokens.lua = real token list of the forever build
+tests/     busted specs (*_spec.lua); fixtures/forever_tokens.lua = real token list of the forever build;
+           locale_spec checks every L.KEY exists in enUS and every locale translates all keys with the
+           same %s/%d specifiers (ADDON_TITLE, TOAST_PLAYING are the same everywhere)
 ```
 
 ## Game data (Data/EmoteFlags.lua)
@@ -150,6 +153,15 @@ tests/     busted specs (*_spec.lua); fixtures/forever_tokens.lua = real token l
   `OnModelLoaded`), replay through `OnAnimFinished` if the model has that script. Postures (stance) have no
   animID and show no card. Created on first hover, `ClearModel` when the panel hides; `/panto preview`
   toggles `settings.showPreview`. **Not yet seen in game.**
+
+## Options and localization
+
+- `UI/Settings.lua` registers a vertical-layout category at `PANTOMIME_READY` with **proxy settings** over
+  `ns.db.settings` (never `RegisterAddOnSetting`: "reset all data" refills the same table in place with
+  `ns.ResetDB`). Never close or touch Blizzard's `SettingsPanel` from addon code (taint).
+- Every new player-visible string: add it to `enUS.lua` **and** the five other locales (the locale spec
+  fails otherwise). esMX starts from esES with regional words (mouse, Shift, Enter, agregar, eliminar).
+  WoW names addons "Accesorios" in Spanish clients.
 
 ## Open questions (decided by the in-game `/panto test`)
 

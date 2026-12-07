@@ -87,4 +87,26 @@ describe("Core/Init.lua", function()
 			assert.are.equal("oops", target.settings)
 		end)
 	end)
+
+	describe("ResetDB", function()
+		it("empties the same table and refills the defaults", function()
+			local db = ns.PrepareDB(nil, false)
+			db.favorites = { "X" }
+			db.custom.list[1] = { id = 1, name = "Mine" }
+			db.settings.scale = 1.2
+			local reset = ns.ResetDB(db, false)
+			assert.are.equal(db, reset)
+			assert.are.same(ns.DB_DEFAULTS.favorites, db.favorites)
+			assert.are.same({}, db.custom.list)
+			assert.are.equal(1, db.settings.scale)
+			assert.are.equal(ns.DB_VERSION, db.version)
+		end)
+
+		it("resets a character DB", function()
+			local charDB = ns.PrepareDB(nil, true)
+			charDB.recent = { "WAVE" }
+			ns.ResetDB(charDB, true)
+			assert.are.same({}, charDB.recent)
+		end)
+	end)
 end)
