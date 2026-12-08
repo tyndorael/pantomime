@@ -161,6 +161,7 @@ L.DEBUG_API = "PerformEmote %s, SendChatMessage %s, EmoteList %s, TextEmoteSpeec
 L.DEBUG_FLAGS = "Données d'emotes du build %s ; jetons inconnus (%d) : %s"
 L.DEBUG_RETAIL_ONLY = "Seulement dans les données Retail, peuvent ne pas marcher dans Forever (%d) : %s"
 L.DEBUG_LAST_RETURN = "Dernier retour de PerformEmote : %s"
+L.DEBUG_MINIMAP = "Bouton de la minicarte : %s" -- %s: libdbicon, own or none
 L.DEBUG_SAVED =
 	"Enregistré dans PantomimeDB.debug (WTF\\Account\\<compte>\\SavedVariables\\Pantomime.lua après /reload)."
 
@@ -316,6 +317,19 @@ L.FLOATING_BUTTON_DRAG = "Glisser : déplacer"
 L.COMPARTMENT_RIGHT_CLICK = "Clic droit : options"
 L.SLASH_HELP_BUTTON = "/panto button - afficher ou masquer le bouton flottant"
 L.SLASH_HELP_CONFIG = "/panto config - ouvrir les options"
+
+-- Minimap button (UI/MinimapButton.lua)
+L.MENU_OPTIONS = "Options"
+L.MENU_HIDE_MINIMAP_BUTTON = "Masquer ce bouton"
+L.MINIMAP_BUTTON_RIGHT = "Clic droit : roues et options"
+L.MINIMAP_BUTTON_DRAG = "Glisser : déplacer autour de la minicarte"
+L.MINIMAP_BUTTON_SHOWN = "Bouton de la minicarte affiché."
+L.MINIMAP_BUTTON_HIDDEN = "Bouton de la minicarte masqué. Tapez /panto minimap pour le réafficher."
+L.SLASH_HELP_MINIMAP = "/panto minimap - afficher ou masquer le bouton de la minicarte"
+L.SETTINGS_MINIMAP_BUTTON = "Bouton de la minicarte"
+L.SETTINGS_MINIMAP_BUTTON_TOOLTIP = "Bouton au bord de la minicarte : clic gauche ouvre le panneau, "
+	.. "clic droit affiche les roues et les options. "
+	.. "Les addons qui regroupent les boutons de la minicarte peuvent le récupérer."
 
 -- Options
 L.SETTINGS_SECTION_PANEL = "Fenêtre"

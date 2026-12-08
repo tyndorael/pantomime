@@ -36,6 +36,7 @@ Core\Catalog.lua
 Core\Usage.lua
 Core\Wheels.lua
 Core\Grid.lua
+Core\MinimapMath.lua
 Core\Custom.lua
 Core\Sequence.lua
 Core\Share.lua
@@ -58,6 +59,7 @@ UI\ShareDialog.lua
 UI\SequenceToast.lua
 UI\ChatButton.lua
 UI\FloatingButton.lua
+UI\MinimapButton.lua
 UI\Settings.lua
 UI\TestPanel.lua
 

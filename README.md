@@ -34,8 +34,9 @@ favorite hotkeys, custom roleplay emotes and sequences. Localized, dependency-fr
 - **Animated preview** (experimental): hover an emote to see your own character play it.
 - **Share**: export custom emotes, favorites and wheels as readable text and paste it in Discord.
   Imports are validated and never run as code.
-- **Native options** (Options > AddOns > Pantomime), a chat button, an optional floating button and the
-  Addon Compartment entry.
+- **Native options** (Options > AddOns > Pantomime), a minimap button (works with minimap button
+  collectors and LibDataBroker bars), a chat button, an optional floating button and the Addon Compartment
+  entry.
 - Languages: English, Spanish (Spain and Latin America), Brazilian Portuguese, German, French and Russian.
 
 ## What it does and does not do
@@ -68,6 +69,7 @@ you press. The editor warns you in amber when a line of text would not be sent.
 | `/panto stop` | Stop a playing sequence |
 | `/panto preview` | Turn the animated preview on or off |
 | `/panto chatbutton` / `/panto button` | Show or hide the chat button / floating button |
+| `/panto minimap` | Show or hide the minimap button |
 | `/panto config` | Open the options |
 | `/panto reset` | Reset the panel position, size and scale |
 | `/panto debug` | Show and save diagnostic information (useful for bug reports) |

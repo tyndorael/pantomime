@@ -106,6 +106,8 @@ local function ResetAllData()
 	ns.ChatButton:Update()
 	ns.FloatingButton:Update()
 	ns.FloatingButton:ResetPosition()
+	ns.MinimapButton:Update()
+	ns.MinimapButton:ResetPosition()
 	RefreshPanel()
 end
 
@@ -184,6 +186,15 @@ local function Register()
 	)
 
 	AddHeader(L.SETTINGS_SECTION_BUTTONS)
+	AddCheckbox(
+		"minimapButton",
+		L.SETTINGS_MINIMAP_BUTTON,
+		L.SETTINGS_MINIMAP_BUTTON_TOOLTIP,
+		defaults.minimapButton,
+		function()
+			ns.MinimapButton:Update()
+		end
+	)
 	AddCheckbox("chatButton", L.SETTINGS_CHAT_BUTTON, L.SETTINGS_CHAT_BUTTON_TOOLTIP, defaults.chatButton, function()
 		ns.ChatButton:Update()
 	end)

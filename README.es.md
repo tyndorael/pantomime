@@ -38,8 +38,9 @@ gratis.
   haciéndolo.
 - **Compartir**: exporta emotes propios, favoritos y ruedas como texto legible y pégalo en Discord. Lo
   importado se valida y nunca se ejecuta como código.
-- **Opciones nativas** (Opciones > Accesorios > Pantomime), botón junto al chat, botón flotante opcional y
-  entrada en el Addon Compartment.
+- **Opciones nativas** (Opciones > Accesorios > Pantomime), botón en el minimapa (compatible con los
+  accesorios que agrupan botones del minimapa y con barras LibDataBroker), botón junto al chat, botón
+  flotante opcional y entrada en el Addon Compartment.
 - Idiomas: inglés, español (España y Latinoamérica), portugués de Brasil, alemán, francés y ruso.
 
 ## Qué hace y qué no hace
@@ -73,6 +74,7 @@ texto no se enviaría.
 | `/panto stop` | Detener una secuencia en curso |
 | `/panto preview` | Activar o desactivar la vista previa animada |
 | `/panto chatbutton` / `/panto button` | Mostrar u ocultar el botón del chat / el botón flotante |
+| `/panto minimap` | Mostrar u ocultar el botón del minimapa |
 | `/panto config` | Abrir las opciones |
 | `/panto reset` | Restablecer posición, tamaño y escala del panel |
 | `/panto debug` | Mostrar y guardar información de diagnóstico (útil para reportar errores) |

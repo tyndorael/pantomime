@@ -165,6 +165,7 @@ function Diagnostics:PrintDebug()
 		)
 	)
 	ns.Print(L.DEBUG_LAST_RETURN:format(tostring(ns.db.debug.lastPerformReturn)))
+	ns.Print(L.DEBUG_MINIMAP:format(ns.MinimapButton:GetMode()))
 	ns.Print(L.DEBUG_SAVED)
 end
 

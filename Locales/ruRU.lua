@@ -181,6 +181,7 @@ L.DEBUG_API = "PerformEmote %s, SendChatMessage %s, EmoteList %s, TextEmoteSpeec
 L.DEBUG_FLAGS = "Данные эмоций из сборки %s; неизвестные ей токены (%d): %s"
 L.DEBUG_RETAIL_ONLY = "Только в данных Retail, могут не работать в Forever (%d): %s"
 L.DEBUG_LAST_RETURN = "Последний ответ PerformEmote: %s"
+L.DEBUG_MINIMAP = "Кнопка у миникарты: %s" -- %s: libdbicon, own or none
 L.DEBUG_SAVED = "Сохранено в PantomimeDB.debug (WTF\\Account\\<учетная запись>\\SavedVariables\\Pantomime.lua "
 	.. "после /reload)."
 
@@ -353,6 +354,20 @@ L.FLOATING_BUTTON_DRAG = "Перетащить: переместить"
 L.COMPARTMENT_RIGHT_CLICK = "Правый щелчок: настройки"
 L.SLASH_HELP_BUTTON = "/panto button - показать или скрыть плавающую кнопку"
 L.SLASH_HELP_CONFIG = "/panto config - открыть настройки"
+
+-- Minimap button (UI/MinimapButton.lua)
+L.MENU_OPTIONS = "Настройки"
+L.MENU_HIDE_MINIMAP_BUTTON = "Скрыть эту кнопку"
+L.MINIMAP_BUTTON_RIGHT = "Правый щелчок: колеса и настройки"
+L.MINIMAP_BUTTON_DRAG = "Перетащить: двигать вокруг миникарты"
+L.MINIMAP_BUTTON_SHOWN = "Кнопка у миникарты показана."
+L.MINIMAP_BUTTON_HIDDEN =
+	"Кнопка у миникарты скрыта. Введите /panto minimap, чтобы вернуть ее."
+L.SLASH_HELP_MINIMAP = "/panto minimap - показать или скрыть кнопку у миникарты"
+L.SETTINGS_MINIMAP_BUTTON = "Кнопка у миникарты"
+L.SETTINGS_MINIMAP_BUTTON_TOOLTIP = "Кнопка на краю миникарты: левый щелчок открывает панель, "
+	.. "правый показывает колеса и настройки. "
+	.. "Аддоны, собирающие кнопки миникарты, могут забрать ее."
 
 -- Options (Options > AddOns > Pantomime)
 L.SETTINGS_SECTION_PANEL = "Панель"

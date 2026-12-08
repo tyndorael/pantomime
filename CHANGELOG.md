@@ -13,6 +13,11 @@ All notable changes to this project are documented here. The format follows
 - Drag and drop to reorder the Favorites tab, in the list and in the grid. A mint bar shows where the
   emote lands and the list scrolls when you drag near its edge. Favorite shortcuts follow the new order.
 - Russian translation (ruRU). Titles keep the game font, since the bundled title font has no Cyrillic.
+- Minimap button (on by default): left-click opens the panel, right-click shows the wheels and options,
+  drag it around the minimap (round or square, e.g. ElvUI). When another addon has loaded LibDBIcon
+  (BigWigs, Atlas, LuckyoneUI...), the button is a LibDBIcon button, so minimap button collectors such as
+  LuckyoneUI's bar gather it; broker bars list Pantomime as a launcher. Pantomime still bundles no library.
+  Toggle it in Options or with `/panto minimap`. Useful when a UI addon hides the Addon Compartment.
 
 ## [1.0.0] (not yet released)
 

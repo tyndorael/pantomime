@@ -64,6 +64,10 @@ read_globals = {
 	-- Frames / UI
 	"CreateFrame",
 	"UIParent",
+	"Minimap",
+	-- Defined by other addons, never by Blizzard: both may be nil (UI/MinimapButton.lua checks).
+	"GetMinimapShape", -- minimap addons (ElvUI, SexyMap...) report a square or partly square minimap
+	"LibStub", -- looked up for LibDataBroker-1.1 / LibDBIcon-1.0 loaded by other addons; Pantomime bundles none
 	"UISpecialFrames",
 	"GetCursorPosition",
 	"IsMouseButtonDown",

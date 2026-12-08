@@ -161,6 +161,7 @@ L.DEBUG_API = "PerformEmote %s, SendChatMessage %s, EmoteList %s, TextEmoteSpeec
 L.DEBUG_FLAGS = "Datos de emotes del build %s; tokens que no conoce (%d): %s"
 L.DEBUG_RETAIL_ONLY = "Solo en los datos de Retail, puede que no funcionen en Forever (%d): %s"
 L.DEBUG_LAST_RETURN = "Último retorno de PerformEmote: %s"
+L.DEBUG_MINIMAP = "Botón del minimapa: %s" -- %s: libdbicon, own or none
 L.DEBUG_SAVED = "Guardado en PantomimeDB.debug (WTF\\Account\\<cuenta>\\SavedVariables\\Pantomime.lua tras /reload)."
 
 -- /panto test
@@ -314,6 +315,19 @@ L.FLOATING_BUTTON_DRAG = "Arrastrar: mover"
 L.COMPARTMENT_RIGHT_CLICK = "Clic derecho: opciones"
 L.SLASH_HELP_BUTTON = "/panto button - mostrar u ocultar el botón flotante"
 L.SLASH_HELP_CONFIG = "/panto config - abrir las opciones"
+
+-- Minimap button (UI/MinimapButton.lua)
+L.MENU_OPTIONS = "Opciones"
+L.MENU_HIDE_MINIMAP_BUTTON = "Ocultar este botón"
+L.MINIMAP_BUTTON_RIGHT = "Clic derecho: ruedas y opciones"
+L.MINIMAP_BUTTON_DRAG = "Arrastrar: moverlo alrededor del minimapa"
+L.MINIMAP_BUTTON_SHOWN = "Botón del minimapa visible."
+L.MINIMAP_BUTTON_HIDDEN = "Botón del minimapa oculto. Escribe /panto minimap para volver a mostrarlo."
+L.SLASH_HELP_MINIMAP = "/panto minimap - mostrar u ocultar el botón del minimapa"
+L.SETTINGS_MINIMAP_BUTTON = "Botón del minimapa"
+L.SETTINGS_MINIMAP_BUTTON_TOOLTIP = "Botón en el borde del minimapa: clic izquierdo abre el panel, "
+	.. "clic derecho muestra las ruedas y las opciones. "
+	.. "Los accesorios que agrupan botones del minimapa pueden recogerlo."
 
 -- Options
 L.SETTINGS_SECTION_PANEL = "Panel"

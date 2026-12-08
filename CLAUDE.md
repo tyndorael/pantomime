@@ -86,10 +86,18 @@ when a `Camelot/` override exists, it is what Forever runs.
   Atlases only after verifying they exist. `/panto test` (TestPanel) is a developer tool and keeps
   Blizzard templates.
 - Settings: native Settings API. Bindings: `Bindings.xml`. Addon Compartment via TOC
-  (`AddonCompartmentFunc`, `…OnEnter`, `…OnLeave`, `IconTexture`/`IconAtlas`). No LibDBIcon, zero
-  libraries. Slash `/panto` (alias `/pmime`).
+  (`AddonCompartmentFunc`, `…OnEnter`, `…OnLeave`, `IconTexture`/`IconAtlas`). Slash `/panto` (alias `/pmime`).
+- Minimap button (`UI/MinimapButton.lua`, on by default, `/panto minimap`; UI addons like ElvUI may hide the
+  Addon Compartment). **Zero bundled libraries**, but we use the ones *other* addons loaded, looked up with
+  `LibStub(major, true)`: LibDataBroker-1.1 → a `launcher` data object; LibDBIcon-1.0 → it draws the minimap
+  button from that object, because most collectors (LuckyoneUI, NaowhForever, WindTools) only gather LibDBIcon
+  buttons. Without LibDBIcon we draw our own `PantomimeMinimapButton` (named child of `Minimap`, icon in
+  `.icon`/`<name>Icon`, never re-anchored except while dragged on the minimap or on reset; geometry in pure
+  `Core/MinimapMath.lua`, shape from the addon-defined `GetMinimapShape`, nil = round). Both share
+  `PantomimeDB.minimap` as LibDBIcon's db (`minimapPos`, `hide` mirrors `settings.minimapButton`).
+  `/panto debug` prints the mode (`libdbicon`/`own`/`none`).
 - Performance: catalog once at `PLAYER_LOGIN`, UI built lazily on first open, no `OnUpdate` except
-  the open wheel and an active favorite drag. Target < 300 KB memory idle, 0 errors with `/console scriptErrors 1`.
+  the open wheel, an active favorite drag and an active minimap button drag. Target < 300 KB memory idle, 0 errors with `/console scriptErrors 1`.
 
 ## Code rules
 
@@ -119,7 +127,7 @@ Core/      Init.lua (ns, DB defaults/migrations)  Events.lua (dispatcher + lifec
            Catalog.lua (pure)  Usage.lua (pure: recents, counts, favorites)  Performer.lua (chat gateway)
            Diagnostics.lua (/panto debug, /panto test)  Commands.lua (slash + Addon Compartment)
            Wheels.lua (pure: wheel data + slot geometry)  Custom.lua (pure: custom emotes, %t/%n/%f text)
-           Grid.lua (pure: grid stride, rows, Up/Down moves)
+           Grid.lua (pure: grid stride, rows, Up/Down moves)  MinimapMath.lua (pure: minimap button angle/offset)
            Sequence.lua (pure: step/chain planning)  Share.lua (pure: JSON export/import, never runs code)
            Runner.lua (key lookup, performs entries, plays chains on C_Timer)
 UI/        Theme.lua (palette, fonts, shapes; loads first)  Panel.lua  EmoteButton.lua (rows)
@@ -127,7 +135,8 @@ UI/        Theme.lua (palette, fonts, shapes; loads first)  Panel.lua  EmoteButt
            EmoteTile.lua (grid tiles; settings.viewMode "list"/"grid")  Bindings.lua
            Wheel.lua (radial)  WheelEditor.lua + Editor.lua (drawers beside the panel, one at a time)
            ShareDialog.lua (export/import)  SequenceToast.lua (playing chain; ESC stops)  ChatButton.lua
-           FloatingButton.lua (optional, draggable)  Settings.lua (Options > AddOns, proxy settings)
+           FloatingButton.lua (optional, draggable)  MinimapButton.lua (LibDBIcon when loaded, else own button)
+           Settings.lua (Options > AddOns, proxy settings)
            Preview.lua (animated model card on row hover, Phase 4 spike)  TestPanel.lua
 Media/     Textures/*.tga (generated)  Fonts/*.ttf + OFL licenses
 Data/      Categories.lua  EmoteFlags.lua (generated)  Icons.lua (glyph per token/category) — enrichment only

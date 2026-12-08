@@ -12,6 +12,7 @@ local function PrintHelp()
 	ns.Print(L.SLASH_HELP_CHATBUTTON)
 	ns.Print(L.SLASH_HELP_PREVIEW)
 	ns.Print(L.SLASH_HELP_BUTTON)
+	ns.Print(L.SLASH_HELP_MINIMAP)
 	ns.Print(L.SLASH_HELP_CONFIG)
 	ns.Print(L.SLASH_HELP_NEW)
 	ns.Print(L.SLASH_HELP_EXPORT)
@@ -53,6 +54,12 @@ local SUBCOMMANDS = {
 		settings.floatingButton = not settings.floatingButton
 		ns.FloatingButton:Update()
 		ns.Print(settings.floatingButton and L.FLOATING_BUTTON_SHOWN or L.FLOATING_BUTTON_HIDDEN)
+	end,
+	minimap = function()
+		local settings = ns.db.settings
+		settings.minimapButton = not settings.minimapButton
+		ns.MinimapButton:Update()
+		ns.Print(settings.minimapButton and L.MINIMAP_BUTTON_SHOWN or L.MINIMAP_BUTTON_HIDDEN)
 	end,
 	config = function()
 		ns.Settings:Open()

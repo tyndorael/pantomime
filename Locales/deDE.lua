@@ -161,6 +161,7 @@ L.DEBUG_API = "PerformEmote %s, SendChatMessage %s, EmoteList %s, TextEmoteSpeec
 L.DEBUG_FLAGS = "Emote-Daten aus Build %s; unbekannte Tokens (%d): %s"
 L.DEBUG_RETAIL_ONLY = "Nur in den Retail-Daten, funktionieren in Forever vielleicht nicht (%d): %s"
 L.DEBUG_LAST_RETURN = "Letzte Rückgabe von PerformEmote: %s"
+L.DEBUG_MINIMAP = "Minikarten-Schaltfläche: %s" -- %s: libdbicon, own or none
 L.DEBUG_SAVED =
 	"Gespeichert in PantomimeDB.debug (WTF\\Account\\<Account>\\SavedVariables\\Pantomime.lua nach /reload)."
 
@@ -315,6 +316,19 @@ L.FLOATING_BUTTON_DRAG = "Ziehen: verschieben"
 L.COMPARTMENT_RIGHT_CLICK = "Rechtsklick: Optionen"
 L.SLASH_HELP_BUTTON = "/panto button - schwebende Schaltfläche ein- oder ausblenden"
 L.SLASH_HELP_CONFIG = "/panto config - Optionen öffnen"
+
+-- Minimap button (UI/MinimapButton.lua)
+L.MENU_OPTIONS = "Optionen"
+L.MENU_HIDE_MINIMAP_BUTTON = "Diese Schaltfläche ausblenden"
+L.MINIMAP_BUTTON_RIGHT = "Rechtsklick: Räder und Optionen"
+L.MINIMAP_BUTTON_DRAG = "Ziehen: um die Minikarte verschieben"
+L.MINIMAP_BUTTON_SHOWN = "Minikarten-Schaltfläche eingeblendet."
+L.MINIMAP_BUTTON_HIDDEN = "Minikarten-Schaltfläche ausgeblendet. Gib /panto minimap ein, um sie wieder anzuzeigen."
+L.SLASH_HELP_MINIMAP = "/panto minimap - Minikarten-Schaltfläche ein- oder ausblenden"
+L.SETTINGS_MINIMAP_BUTTON = "Minikarten-Schaltfläche"
+L.SETTINGS_MINIMAP_BUTTON_TOOLTIP = "Schaltfläche am Rand der Minikarte: Linksklick öffnet das Fenster, "
+	.. "Rechtsklick zeigt Räder und Optionen. "
+	.. "AddOns, die Minikarten-Schaltflächen sammeln, können sie aufnehmen."
 
 -- Options
 L.SETTINGS_SECTION_PANEL = "Fenster"

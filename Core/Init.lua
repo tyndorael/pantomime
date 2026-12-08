@@ -22,6 +22,7 @@ ns.DB_DEFAULTS = {
 		scale = 1,
 		chatButton = true,
 		floatingButton = false,
+		minimapButton = true, -- UI/MinimapButton.lua
 		lastTab = "FAVORITES",
 		wheelClickToConfirm = false,
 		showPreview = true, -- animated preview beside the panel (UI/Preview.lua)
@@ -29,6 +30,7 @@ ns.DB_DEFAULTS = {
 		chainDelay = 2, -- seconds between the steps of a new animation sequence (editor default)
 	},
 	floating = {}, -- point = { point, relativePoint, x, y } of the floating button, once moved
+	minimap = {}, -- LibDBIcon-style db of the minimap button: minimapPos (degrees), hide (UI/MinimapButton.lua)
 	panel = {
 		-- point = { point, relativePoint, x, y }, width, height (filled when the player moves/resizes)
 		collapsed = {}, -- category id -> true when folded in the "All" tab
