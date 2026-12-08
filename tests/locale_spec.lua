@@ -1,7 +1,7 @@
 local loader = require("helpers.loader")
 
 local SOURCE_DIRS = { "Core", "UI", "Data" }
-local LOCALES = { "esES", "esMX", "ptBR", "deDE", "frFR" }
+local LOCALES = { "esES", "esMX", "ptBR", "deDE", "frFR", "ruRU" }
 -- Strings that read the same in every language (a name, a pure format).
 local SAME_EVERYWHERE = { ADDON_TITLE = true, TOAST_PLAYING = true }
 

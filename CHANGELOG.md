@@ -12,6 +12,7 @@ All notable changes to this project are documented here. The format follows
   Arrows move in both directions; headers in the "All" tab stay collapsible.
 - Drag and drop to reorder the Favorites tab, in the list and in the grid. A mint bar shows where the
   emote lands and the list scrolls when you drag near its edge. Favorite shortcuts follow the new order.
+- Russian translation (ruRU). Titles keep the game font, since the bundled title font has no Cyrillic.
 
 ## [1.0.0] (not yet released)
 

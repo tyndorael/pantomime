@@ -114,7 +114,7 @@ when a `Camelot/` override exists, it is what Forever runs.
 
 ```
 Pantomime.toc  Bindings.xml (calls the global Pantomime_OnBinding; labels set in UI/Bindings.lua)
-Locales/   enUS.lua (base) + esES esMX ptBR deDE frFR (override only when GetLocale() matches)
+Locales/   enUS.lua (base) + esES esMX ptBR deDE frFR ruRU (override only when GetLocale() matches)
 Core/      Init.lua (ns, DB defaults/migrations)  Events.lua (dispatcher + lifecycle, builds the catalog)
            Catalog.lua (pure)  Usage.lua (pure: recents, counts, favorites)  Performer.lua (chat gateway)
            Diagnostics.lua (/panto debug, /panto test)  Commands.lua (slash + Addon Compartment)
@@ -162,7 +162,7 @@ tests/     busted specs (*_spec.lua); fixtures/forever_tokens.lua = real token l
 - `UI/Settings.lua` registers a vertical-layout category at `PANTOMIME_READY` with **proxy settings** over
   `ns.db.settings` (never `RegisterAddOnSetting`: "reset all data" refills the same table in place with
   `ns.ResetDB`). Never close or touch Blizzard's `SettingsPanel` from addon code (taint).
-- Every new player-visible string: add it to `enUS.lua` **and** the five other locales (the locale spec
+- Every new player-visible string: add it to `enUS.lua` **and** the six other locales (the locale spec
   fails otherwise). esMX starts from esES with regional words (mouse, Shift, Enter, agregar, eliminar).
   WoW names addons "Accesorios" in Spanish clients.
 

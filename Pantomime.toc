@@ -23,6 +23,7 @@ Locales\esMX.lua
 Locales\ptBR.lua
 Locales\deDE.lua
 Locales\frFR.lua
+Locales\ruRU.lua
 
 Core\Init.lua
 Core\Events.lua

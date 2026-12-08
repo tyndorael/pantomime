@@ -40,7 +40,7 @@ gratis.
   importado se valida y nunca se ejecuta como código.
 - **Opciones nativas** (Opciones > Accesorios > Pantomime), botón junto al chat, botón flotante opcional y
   entrada en el Addon Compartment.
-- Idiomas: inglés, español (España y Latinoamérica), portugués de Brasil, alemán y francés.
+- Idiomas: inglés, español (España y Latinoamérica), portugués de Brasil, alemán, francés y ruso.
 
 ## Qué hace y qué no hace
 

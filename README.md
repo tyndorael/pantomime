@@ -36,7 +36,7 @@ favorite hotkeys, custom roleplay emotes and sequences. Localized, dependency-fr
   Imports are validated and never run as code.
 - **Native options** (Options > AddOns > Pantomime), a chat button, an optional floating button and the
   Addon Compartment entry.
-- Languages: English, Spanish (Spain and Latin America), Brazilian Portuguese, German and French.
+- Languages: English, Spanish (Spain and Latin America), Brazilian Portuguese, German, French and Russian.
 
 ## What it does and does not do
 
