@@ -21,6 +21,9 @@ local function OnClick(self, mouseButton)
 end
 
 local function OnEnter(self)
+	if ns.FavoriteDrag:IsActive() then
+		return
+	end
 	ns.EmoteButton.ShowTooltip(self)
 	if self.data then
 		ns.Preview:ShowEntry(self.data.entry)
@@ -60,6 +63,7 @@ local function CreateTile(parent)
 	local tile = CreateFrame("Button", nil, parent)
 	tile:SetHeight(EmoteTile.HEIGHT)
 	tile:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+	tile:RegisterForDrag("LeftButton")
 
 	CreateShape(tile, "BACKGROUND", 0, COLOR.ground, 0.45)
 	CreateShape(tile, "BACKGROUND", 1, COLOR.line, 0.8, true)
@@ -98,6 +102,8 @@ local function CreateTile(parent)
 	tile:SetScript("OnClick", OnClick)
 	tile:SetScript("OnEnter", OnEnter)
 	tile:SetScript("OnLeave", OnLeave)
+	tile:SetScript("OnDragStart", ns.EmoteButton.OnDragStart)
+	tile:SetScript("OnDragStop", ns.EmoteButton.OnDragStop)
 	return tile
 end
 

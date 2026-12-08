@@ -89,7 +89,7 @@ when a `Camelot/` override exists, it is what Forever runs.
   (`AddonCompartmentFunc`, `…OnEnter`, `…OnLeave`, `IconTexture`/`IconAtlas`). No LibDBIcon, zero
   libraries. Slash `/panto` (alias `/pmime`).
 - Performance: catalog once at `PLAYER_LOGIN`, UI built lazily on first open, no `OnUpdate` except
-  the open wheel. Target < 300 KB memory idle, 0 errors with `/console scriptErrors 1`.
+  the open wheel and an active favorite drag. Target < 300 KB memory idle, 0 errors with `/console scriptErrors 1`.
 
 ## Code rules
 
@@ -123,6 +123,7 @@ Core/      Init.lua (ns, DB defaults/migrations)  Events.lua (dispatcher + lifec
            Sequence.lua (pure: step/chain planning)  Share.lua (pure: JSON export/import, never runs code)
            Runner.lua (key lookup, performs entries, plays chains on C_Timer)
 UI/        Theme.lua (palette, fonts, shapes; loads first)  Panel.lua  EmoteButton.lua (rows)
+           FavoriteDrag.lua (drag and drop to reorder the Favorites tab; OnUpdate only while dragging)
            EmoteTile.lua (grid tiles; settings.viewMode "list"/"grid")  Bindings.lua
            Wheel.lua (radial)  WheelEditor.lua + Editor.lua (drawers beside the panel, one at a time)
            ShareDialog.lua (export/import)  SequenceToast.lua (playing chain; ESC stops)  ChatButton.lua

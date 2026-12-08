@@ -450,6 +450,7 @@ end
 local function OnHide(self)
 	PlaySound(SOUNDKIT.IG_CHARACTER_INFO_CLOSE)
 	self.SearchBox:ClearFocus()
+	ns.FavoriteDrag:Cancel()
 	GameTooltip:Hide()
 	-- The editors change what a click does; never leave them silently on for the next time.
 	ns.WheelEditor:Close()
@@ -839,6 +840,7 @@ function Panel:SelectTab(id)
 		return
 	end
 	UpdateTabs()
+	ns.FavoriteDrag:Cancel()
 	state.query = ""
 	state.selected = 1
 	frame.SearchBox:SetText("")
@@ -874,6 +876,50 @@ end
 --- Moves the selection by `delta` emotes in keyboard order (Left/Right in the grid).
 function Panel:MoveSelectionBy(delta)
 	Select(state.selected + delta)
+end
+
+-- Reordering favorites by drag and drop (UI/FavoriteDrag.lua) ----------------------------------------
+
+--- Only the Favorites tab, unfiltered, shows the favorites in their own order.
+function Panel:CanReorder(data)
+	return frame ~= nil and state.tab == "FAVORITES" and state.query == "" and data ~= nil and data.kind == "emote"
+end
+
+function Panel:OnCellDragStart(cell)
+	if not self:CanReorder(cell.data) then
+		return
+	end
+	GameTooltip:Hide()
+	ns.Preview:Hide()
+	ns.FavoriteDrag:Start(frame, cell)
+end
+
+function Panel:ForEachVisibleCell(func)
+	if frame then
+		ForEachCell(func)
+	end
+end
+
+function Panel:GetScrollBox()
+	return frame and frame.ScrollBox
+end
+
+function Panel:IsGridView()
+	return IsGrid()
+end
+
+--- Moves favorite `key` next to `targetKey` and keeps it selected. Favorite shortcut N follows the order.
+function Panel:DropFavorite(key, targetKey, after)
+	if not ns.Usage.MoveFavoriteTo(ns.db, key, targetKey, after) or not self:IsShown() then
+		return
+	end
+	self:Refresh(true)
+	for rowIndex, entry in ipairs(state.rowEntries) do
+		if entry.key == key then
+			Select(rowIndex)
+			break
+		end
+	end
 end
 
 --- Performs an emote from a click or key press (hardware event). keepOpen comes from Shift.

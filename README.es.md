@@ -29,7 +29,7 @@ gratis.
 - **Ruedas de emotes**: hasta 4 ruedas radiales de 4 a 12 casillas. Mantén la tecla, apunta y suelta. O
   cámbialas a clic para confirmar.
 - **Atajos de favoritos**: asigna teclas a tus 10 primeros favoritos (Opciones > Asignación de teclas >
-  Pantomime).
+  Pantomime). Arrastra los favoritos para cambiar su orden.
 - **Emotes propios**: un emote del juego y/o una línea `/e` con `%t` (objetivo), `%n` (tu nombre) y `%f`
   (nombre de pila), con otra línea para cuando no tienes objetivo. Elige su ícono y su categoría.
 - **Secuencias**: por pasos (cada uso ejecuta el siguiente paso) y de animaciones (un uso reproduce

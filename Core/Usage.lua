@@ -90,6 +90,30 @@ function Usage.MoveFavorite(db, token, delta)
 	return false
 end
 
+--- Drag and drop: puts favorite `token` just before `targetToken` (or just after it when `after`).
+--- Both must already be favorites. Returns true when the order changed.
+function Usage.MoveFavoriteTo(db, token, targetToken, after)
+	local favorites = db.favorites or {}
+	local from, target
+	for i, favorite in ipairs(favorites) do
+		if favorite == token then
+			from = i
+		elseif favorite == targetToken then
+			target = i
+		end
+	end
+	if not from or not target then
+		return false
+	end
+	table.remove(favorites, from)
+	if from < target then
+		target = target - 1
+	end
+	local position = after and target + 1 or target
+	table.insert(favorites, position, token)
+	return position ~= from
+end
+
 --- Copy of `entries` ordered by use on this character (most used first). Ties keep their input order,
 --- so an alphabetical list stays alphabetical among emotes used the same number of times.
 function Usage.SortByUse(charDB, entries)

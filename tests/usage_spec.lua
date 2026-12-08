@@ -62,6 +62,26 @@ describe("Core/Usage.lua", function()
 			assert.is_false(Usage.MoveFavorite(db, "A", -1))
 			assert.is_false(Usage.MoveFavorite(db, "NOPE", 1))
 		end)
+
+		it("drops a favorite before or after another one", function()
+			local db = { favorites = { "A", "B", "C", "D" } }
+			assert.is_true(Usage.MoveFavoriteTo(db, "D", "B"))
+			assert.are.same({ "A", "D", "B", "C" }, db.favorites)
+			assert.is_true(Usage.MoveFavoriteTo(db, "A", "C", true))
+			assert.are.same({ "D", "B", "C", "A" }, db.favorites)
+			assert.is_true(Usage.MoveFavoriteTo(db, "A", "D"))
+			assert.are.same({ "A", "D", "B", "C" }, db.favorites)
+		end)
+
+		it("reports no change for drops next to itself or on unknown favorites", function()
+			local db = { favorites = { "A", "B", "C" } }
+			assert.is_false(Usage.MoveFavoriteTo(db, "B", "C"))
+			assert.is_false(Usage.MoveFavoriteTo(db, "B", "A", true))
+			assert.is_false(Usage.MoveFavoriteTo(db, "B", "B"))
+			assert.is_false(Usage.MoveFavoriteTo(db, "B", "NOPE"))
+			assert.is_false(Usage.MoveFavoriteTo(db, "NOPE", "A"))
+			assert.are.same({ "A", "B", "C" }, db.favorites)
+		end)
 	end)
 
 	describe("SortByUse", function()

@@ -25,7 +25,21 @@ local function OnClick(self, mouseButton)
 	ns.Panel:OnRowClick(self, mouseButton)
 end
 
+local function OnDragStart(self)
+	ns.Panel:OnCellDragStart(self)
+end
+
+local function OnDragStop()
+	ns.FavoriteDrag:Finish()
+end
+
+EmoteButton.OnDragStart = OnDragStart
+EmoteButton.OnDragStop = OnDragStop
+
 local function OnEnter(self)
+	if ns.FavoriteDrag:IsActive() then
+		return
+	end
 	EmoteButton.ShowTooltip(self)
 	local data = self.data
 	if data and data.kind == "emote" then
@@ -79,6 +93,8 @@ end
 
 local function Setup(button)
 	button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+	-- Reorders the Favorites tab (UI/FavoriteDrag.lua); a drag that starts elsewhere does nothing.
+	button:RegisterForDrag("LeftButton")
 
 	CreateRowShape(button, "HIGHLIGHT", 0, COLOR.text, 0.05)
 	button.Selected = CreateSelection(button)
@@ -125,6 +141,8 @@ local function Setup(button)
 	button:SetScript("OnClick", OnClick)
 	button:SetScript("OnEnter", OnEnter)
 	button:SetScript("OnLeave", OnLeave)
+	button:SetScript("OnDragStart", OnDragStart)
+	button:SetScript("OnDragStop", OnDragStop)
 end
 
 --- Lays out the visible flags from the right edge, so hidden ones leave no gap. Returns the leftmost.
@@ -331,6 +349,9 @@ function EmoteButton.ShowTooltip(button)
 	else
 		GameTooltip_AddInstructionLine(GameTooltip, L.TOOLTIP_CLICK)
 		GameTooltip_AddInstructionLine(GameTooltip, L.TOOLTIP_SHIFT_CLICK)
+	end
+	if ns.Panel:CanReorder(data) then
+		GameTooltip_AddInstructionLine(GameTooltip, L.TOOLTIP_DRAG_REORDER)
 	end
 	GameTooltip_AddInstructionLine(GameTooltip, L.TOOLTIP_RIGHT_CLICK)
 	GameTooltip:Show()

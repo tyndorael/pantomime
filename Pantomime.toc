@@ -48,6 +48,7 @@ UI\Bindings.lua
 UI\EmoteButton.lua
 UI\EmoteTile.lua
 UI\Panel.lua
+UI\FavoriteDrag.lua
 UI\Preview.lua
 UI\Wheel.lua
 UI\WheelEditor.lua

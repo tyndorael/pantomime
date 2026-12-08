@@ -66,6 +66,7 @@ read_globals = {
 	"UIParent",
 	"UISpecialFrames",
 	"GetCursorPosition",
+	"IsMouseButtonDown",
 	"ButtonFrameTemplate_HideButtonBar",
 	"ButtonFrameTemplate_HidePortrait",
 	"GameTooltip",

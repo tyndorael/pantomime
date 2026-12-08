@@ -10,6 +10,8 @@ All notable changes to this project are documented here. The format follows
 - Grid view: emotes as tiles (glyph, name, 1-9 keycap and flag icons) that reflow to the panel width.
   Switch with the button in the title bar or in Options > AddOns > Pantomime > View; the choice is saved.
   Arrows move in both directions; headers in the "All" tab stay collapsible.
+- Drag and drop to reorder the Favorites tab, in the list and in the grid. A mint bar shows where the
+  emote lands and the list scrolls when you drag near its edge. Favorite shortcuts follow the new order.
 
 ## [1.0.0] (not yet released)
 

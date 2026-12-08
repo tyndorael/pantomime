@@ -25,7 +25,8 @@ favorite hotkeys, custom roleplay emotes and sequences. Localized, dependency-fr
 - **Target aware**: the header shows your target, and emotes are aimed at it.
 - **Emote wheels**: up to 4 radial wheels with 4 to 12 slots each. Hold the key, aim, release. Or switch
   to click to confirm.
-- **Favorite hotkeys**: bind keys to your first 10 favorites (Options > Keybindings > Pantomime).
+- **Favorite hotkeys**: bind keys to your first 10 favorites (Options > Keybindings > Pantomime). Drag
+  favorites to reorder them.
 - **Custom emotes**: a game emote and/or an `/e` line with `%t` (target), `%n` (your name) and `%f`
   (first name), with a separate line for when you have no target. Pick your own icon and category.
 - **Sequences**: step sequences (each press runs the next step) and animation sequences (one press plays
