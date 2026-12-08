@@ -3,7 +3,7 @@
 ## Notes: Every emote one or two clicks away: searchable panel, radial wheels, favorite hotkeys, custom roleplay emotes and sequences.
 ## Notes-esES: Todos los emotes a uno o dos clics: panel con búsqueda, ruedas radiales, atajos de favoritos, emotes de rol propios y secuencias.
 ## Notes-esMX: Todos los emotes a uno o dos clics: panel con búsqueda, ruedas radiales, atajos de favoritos, emotes de rol propios y secuencias.
-## Author: tyndorael
+## Author: Tyndorael
 ## Version: @project-version@
 ## X-License: MIT
 ## X-Website: https://github.com/tyndorael/pantomime
