@@ -79,10 +79,13 @@ when a `Camelot/` override exists, it is what Forever runs.
   Movable with saved position (`SetDontSavePosition(true)`, we store it ourselves), ESC closes via
   `UISpecialFrames`, resizable with bounds, scale 80–130 %, optional "open at cursor".
 - Tabs: own segmented control. Lists: **ScrollBox + DataProvider** only (no `FauxScrollFrame`, no
-  `UIDropDownMenu`). Context menus: `MenuUtil`. Own search `EditBox` with auto-focus; Enter runs the
+  `UIDropDownMenu`). Scroll bars: Blizzard's `MinimalScrollBar` for its wiring, always restyled with
+  `Theme.SkinScrollBar` (its gold atlases stay at alpha 0, our track/thumb/chevrons on top). Context menus: `MenuUtil`. Own search `EditBox` with auto-focus; Enter runs the
   first match. Full keyboard navigation.
 - Flags for animation/voice/sequence use an **icon in addition to color**. Tooltips via `GameTooltip`
-  (`GameTooltip_SetTitle`, `GameTooltip_AddInstructionLine`) with theme colors for their lines.
+  (`GameTooltip_SetTitle`, theme-colored lines). Hint lines ("Click: ...") use `Theme.AddTooltipHint` (mint),
+  never `GameTooltip_AddInstructionLine` (Blizzard's fixed green). UI skins such as ElvUI may restyle the
+  tooltip frame itself; that is fine.
   Atlases only after verifying they exist. `/panto test` (TestPanel) is a developer tool and keeps
   Blizzard templates.
 - Settings: native Settings API. Bindings: `Bindings.xml`. Addon Compartment via TOC

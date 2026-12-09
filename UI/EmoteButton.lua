@@ -339,20 +339,20 @@ function EmoteButton.ShowTooltip(button)
 	end
 	if ns.WheelEditor:IsShown() then
 		local wheelIndex, slot = ns.WheelEditor:GetTarget()
-		GameTooltip_AddInstructionLine(GameTooltip, L.TOOLTIP_CLICK_ASSIGN:format(slot, wheelIndex))
-		GameTooltip_AddInstructionLine(GameTooltip, L.TOOLTIP_SHIFT_CLICK_PERFORM)
+		Theme.AddTooltipHint(GameTooltip, L.TOOLTIP_CLICK_ASSIGN:format(slot, wheelIndex))
+		Theme.AddTooltipHint(GameTooltip, L.TOOLTIP_SHIFT_CLICK_PERFORM)
 	elseif ns.Editor:IsShown() then
 		if not isCustom then
-			GameTooltip_AddInstructionLine(GameTooltip, L.TOOLTIP_CLICK_STEP:format(ns.Editor:GetTargetStep()))
+			Theme.AddTooltipHint(GameTooltip, L.TOOLTIP_CLICK_STEP:format(ns.Editor:GetTargetStep()))
 		end
-		GameTooltip_AddInstructionLine(GameTooltip, L.TOOLTIP_SHIFT_CLICK_PERFORM)
+		Theme.AddTooltipHint(GameTooltip, L.TOOLTIP_SHIFT_CLICK_PERFORM)
 	else
-		GameTooltip_AddInstructionLine(GameTooltip, L.TOOLTIP_CLICK)
-		GameTooltip_AddInstructionLine(GameTooltip, L.TOOLTIP_SHIFT_CLICK)
+		Theme.AddTooltipHint(GameTooltip, L.TOOLTIP_CLICK)
+		Theme.AddTooltipHint(GameTooltip, L.TOOLTIP_SHIFT_CLICK)
 	end
 	if ns.Panel:CanReorder(data) then
-		GameTooltip_AddInstructionLine(GameTooltip, L.TOOLTIP_DRAG_REORDER)
+		Theme.AddTooltipHint(GameTooltip, L.TOOLTIP_DRAG_REORDER)
 	end
-	GameTooltip_AddInstructionLine(GameTooltip, L.TOOLTIP_RIGHT_CLICK)
+	Theme.AddTooltipHint(GameTooltip, L.TOOLTIP_RIGHT_CLICK)
 	GameTooltip:Show()
 end

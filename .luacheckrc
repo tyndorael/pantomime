@@ -75,7 +75,8 @@ read_globals = {
 	"ButtonFrameTemplate_HidePortrait",
 	"GameTooltip",
 	"GameTooltip_SetTitle",
-	"GameTooltip_AddInstructionLine",
+	"GameTooltip_AddColoredLine", -- through Theme.AddTooltipHint; never GameTooltip_AddInstructionLine (fixed green)
+	"hooksecurefunc",
 	"DEFAULT_CHAT_FRAME",
 	"CreateColor",
 	"GameFontHighlight",

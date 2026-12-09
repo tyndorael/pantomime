@@ -129,6 +129,74 @@ function Theme.CreateIcon(parent, name, size, color, layer)
 	return texture
 end
 
+-- Tooltips ----------------------------------------------------------------------------------------------
+
+--- Adds a "Click: ..." hint line in the accent color. Replaces GameTooltip_AddInstructionLine, whose color is
+--- Blizzard's fixed green. Works on any GameTooltip (also LibDBIcon's and broker displays' tooltips).
+function Theme.AddTooltipHint(tooltip, text, wrap)
+	GameTooltip_AddColoredLine(tooltip, text, Theme.COLOR.accent, wrap)
+end
+
+-- Scroll bars -------------------------------------------------------------------------------------------
+
+local function HideRegions(...)
+	for index = 1, select("#", ...) do
+		local region = select(index, ...)
+		if region then
+			region:SetAlpha(0)
+		end
+	end
+end
+
+--- Color of a ButtonStateBehavior button (scroll thumb or stepper) for its current state.
+local function StateColor(button, normal, normalAlpha)
+	if not button:IsEnabled() then
+		return Theme.COLOR.line, 1
+	elseif button.down then
+		return Theme.COLOR.accent, 1
+	elseif button.over then
+		return Theme.COLOR.text, 1
+	end
+	return normal, normalAlpha
+end
+
+local function SkinStepper(stepper, rotation)
+	HideRegions(stepper.Texture)
+	local icon = Theme.CreateIcon(stepper, "Chevron", 11, Theme.COLOR.muted, "OVERLAY")
+	icon:SetPoint("CENTER")
+	icon:SetRotation(rotation)
+	local function Update()
+		Theme.SetColor(icon, StateColor(stepper, Theme.COLOR.muted, 1))
+	end
+	hooksecurefunc(stepper, "OnButtonStateChanged", Update)
+	Update()
+end
+
+--- Restyles a Blizzard MinimalScrollBar (kept for its ScrollBox/ScrollFrame wiring) with theme shapes: a slate
+--- track, a rounded thumb and chevron steppers. Blizzard swaps the atlases of its own textures on every state
+--- change, so those stay in place at alpha 0 and ours are drawn on top; UI skins (ElvUI...) that only touch
+--- Blizzard's frames leave ours alone.
+function Theme.SkinScrollBar(scrollBar)
+	local track = scrollBar.Track
+	local thumb = track and track.Thumb
+	if not thumb then
+		return -- not a MinimalScrollBar: keep Blizzard's look rather than break it
+	end
+	HideRegions(track.Begin, track.Middle, track.End, thumb.Begin, thumb.Middle, thumb.End)
+	Theme.CreateRounded(track, "BACKGROUND", 0, 4, Theme.COLOR.raised)
+
+	local fill = Theme.CreateRounded(thumb, "OVERLAY", 0, 4, Theme.COLOR.muted, 0.6)
+	local function UpdateThumb()
+		Theme.SetColor(fill, StateColor(thumb, Theme.COLOR.muted, 0.6))
+	end
+	hooksecurefunc(thumb, "OnButtonStateChanged", UpdateThumb)
+	UpdateThumb()
+
+	-- The chevron points right; +90 degrees turns it up and -90 down (as the panel's category headers do).
+	SkinStepper(scrollBar.Back, math.pi / 2)
+	SkinStepper(scrollBar.Forward, -math.pi / 2)
+end
+
 --- Soft drop shadow around `frame`, drawn on a lower frame level so it never covers content.
 function Theme.CreateShadow(frame)
 	local shadow = frame:CreateTexture(nil, "BACKGROUND", nil, -8)

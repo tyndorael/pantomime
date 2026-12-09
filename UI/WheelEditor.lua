@@ -112,9 +112,9 @@ local function OnSlotEnter(button)
 	local entry = EntryFor(wheel and wheel.slots[button.slotIndex])
 	GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
 	GameTooltip_SetTitle(GameTooltip, entry and entry.name or L.WHEEL_EDITOR_EMPTY_SLOT)
-	GameTooltip_AddInstructionLine(GameTooltip, L.WHEEL_EDITOR_SLOT_CLICK)
+	Theme.AddTooltipHint(GameTooltip, L.WHEEL_EDITOR_SLOT_CLICK)
 	if entry then
-		GameTooltip_AddInstructionLine(GameTooltip, L.WHEEL_EDITOR_SLOT_RIGHT_CLICK)
+		Theme.AddTooltipHint(GameTooltip, L.WHEEL_EDITOR_SLOT_RIGHT_CLICK)
 	end
 	GameTooltip:Show()
 end

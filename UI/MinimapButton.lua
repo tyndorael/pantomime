@@ -95,10 +95,10 @@ end
 
 local function AddTooltipLines(tooltip, canDrag)
 	GameTooltip_SetTitle(tooltip, L.ADDON_TITLE)
-	GameTooltip_AddInstructionLine(tooltip, L.CHAT_BUTTON_LEFT)
-	GameTooltip_AddInstructionLine(tooltip, L.MINIMAP_BUTTON_RIGHT)
+	Theme.AddTooltipHint(tooltip, L.CHAT_BUTTON_LEFT)
+	Theme.AddTooltipHint(tooltip, L.MINIMAP_BUTTON_RIGHT)
 	if canDrag then
-		GameTooltip_AddInstructionLine(tooltip, L.MINIMAP_BUTTON_DRAG)
+		Theme.AddTooltipHint(tooltip, L.MINIMAP_BUTTON_DRAG)
 	end
 end
 

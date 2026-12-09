@@ -1,6 +1,7 @@
 -- Slash commands and Addon Compartment entry points (the only intentional global functions).
 local _, ns = ...
 local L = ns.L
+local Theme = ns.Theme
 
 local function PrintHelp()
 	ns.Print(L.SLASH_HELP_HEADER)
@@ -140,8 +141,8 @@ end
 function Pantomime_OnAddonCompartmentEnter(_, button)
 	GameTooltip:SetOwner(button, "ANCHOR_LEFT")
 	GameTooltip_SetTitle(GameTooltip, L.ADDON_TITLE)
-	GameTooltip_AddInstructionLine(GameTooltip, L.COMPARTMENT_LEFT_CLICK)
-	GameTooltip_AddInstructionLine(GameTooltip, L.COMPARTMENT_RIGHT_CLICK)
+	Theme.AddTooltipHint(GameTooltip, L.COMPARTMENT_LEFT_CLICK)
+	Theme.AddTooltipHint(GameTooltip, L.COMPARTMENT_RIGHT_CLICK)
 	GameTooltip:Show()
 end
 

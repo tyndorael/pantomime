@@ -44,8 +44,8 @@ end
 local function OnEnter(self)
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 	GameTooltip_SetTitle(GameTooltip, L.ADDON_TITLE)
-	GameTooltip_AddInstructionLine(GameTooltip, L.CHAT_BUTTON_LEFT)
-	GameTooltip_AddInstructionLine(GameTooltip, L.CHAT_BUTTON_RIGHT)
+	Theme.AddTooltipHint(GameTooltip, L.CHAT_BUTTON_LEFT)
+	Theme.AddTooltipHint(GameTooltip, L.CHAT_BUTTON_RIGHT)
 	GameTooltip:Show()
 end
 

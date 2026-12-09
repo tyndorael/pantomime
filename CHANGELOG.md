@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 versions follow [SemVer](https://semver.org/): MAJOR for changes that break saved data or remove features,
 MINOR for new features, PATCH for fixes.
 
+## [Unreleased]
+
+### Fixed
+
+- The scroll bars of the panel and the share window use Pantomime's own look (slate track, rounded thumb,
+  chevron arrows) instead of Blizzard's gold scroll bar.
+- Tooltip hints ("Click: perform", "Right-click: options"...) are mint instead of Blizzard's bright green,
+  in every Pantomime tooltip, the minimap button and the Addon Compartment.
+
 ## [1.0.0] - 2026-12-08
 
 First public release for World of Warcraft: Forever.
@@ -76,4 +85,5 @@ First public release for World of Warcraft: Forever.
 - `/panto debug` prints and saves client, catalog and emote data details (useful for bug reports), and
   `/panto test` checks the game's emote rules in your client.
 
+[Unreleased]: https://github.com/tyndorael/pantomime/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/tyndorael/pantomime/releases/tag/v1.0.0

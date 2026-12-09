@@ -82,6 +82,7 @@ local function CreateTextArea(f)
 	local scrollBar = CreateFrame("EventFrame", nil, area, "MinimalScrollBar")
 	scrollBar:SetPoint("TOPLEFT", scroll, "TOPRIGHT", 6, 0)
 	scrollBar:SetPoint("BOTTOMLEFT", scroll, "BOTTOMRIGHT", 6, 0)
+	Theme.SkinScrollBar(scrollBar)
 
 	local text = CreateFrame("EditBox", nil, scroll)
 	text:SetMultiLine(true)
