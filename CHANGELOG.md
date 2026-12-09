@@ -7,6 +7,8 @@ MINOR for new features, PATCH for fixes.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-09
+
 ### Fixed
 
 - The scroll bars of the panel and the share window use Pantomime's own look (slate track, rounded thumb,
@@ -85,5 +87,6 @@ First public release for World of Warcraft: Forever.
 - `/panto debug` prints and saves client, catalog and emote data details (useful for bug reports), and
   `/panto test` checks the game's emote rules in your client.
 
-[Unreleased]: https://github.com/tyndorael/pantomime/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/tyndorael/pantomime/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/tyndorael/pantomime/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/tyndorael/pantomime/releases/tag/v1.0.0
