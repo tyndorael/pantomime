@@ -19,6 +19,7 @@
 ## X-License: MIT
 ## X-Website: https://github.com/tyndorael/pantomime
 ## X-Curse-Project-ID: 1862602
+## X-Wago-ID: rN4rZAKD
 ## SavedVariables: PantomimeDB
 ## SavedVariablesPerCharacter: PantomimeCharDB
 ## IconTexture: Interface\AddOns\Pantomime\Media\Textures\LogoIcon

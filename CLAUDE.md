@@ -208,4 +208,5 @@ tests/     busted specs (*_spec.lua); fixtures/forever_tokens.lua = real token l
   use `onCloseCallback` / direct `:Hide()` for our own frames.
 - Release: push tag `vX.Y.Z` → `BigWigsMods/packager@v2` (CurseForge + Wago). Version comes from
   `@project-version@` in the TOC. CurseForge project ID `1862602` (`## X-Curse-Project-ID`, upload needs the
-  `CF_API_KEY` repo secret); Wago ID not set yet. Interface `16???` maps to the packager's `forever` game type.
+  `CF_API_KEY` repo secret); Wago ID `rN4rZAKD` (`## X-Wago-ID`, needs the `WAGO_API_TOKEN` secret).
+  Interface `16???` maps to the packager's `forever` game type.
