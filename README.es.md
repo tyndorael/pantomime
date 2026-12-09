@@ -38,9 +38,10 @@ gratis.
   haciéndolo.
 - **Compartir**: exporta emotes propios, favoritos y ruedas como texto legible y pégalo en Discord. Lo
   importado se valida y nunca se ejecuta como código.
-- **Opciones nativas** (Opciones > Accesorios > Pantomime), botón en el minimapa (compatible con los
-  accesorios que agrupan botones del minimapa y con barras LibDataBroker), botón junto al chat, botón
-  flotante opcional y entrada en el Addon Compartment.
+- **Opciones nativas** (Opciones > Accesorios > Pantomime), botón en el minimapa, botón junto al chat,
+  botón flotante opcional y entrada en el Addon Compartment. Si otro accesorio cargó LibDBIcon (BigWigs,
+  Atlas, LuckyoneUI...), el botón del minimapa es un botón de LibDBIcon, así que los accesorios que agrupan
+  botones del minimapa (LuckyoneUI, NaowhForever...) lo recogen y las barras LibDataBroker lo muestran.
 - Idiomas: inglés, español (España y Latinoamérica), portugués de Brasil, alemán, francés y ruso.
 
 ## Qué hace y qué no hace
@@ -50,7 +51,7 @@ gratis.
 | Ejecutar un emote cuando haces clic, pulsas una tecla o escribes un comando | Emotear solo, con temporizadores o como reacción a eventos |
 | Reproducir los emotes de una secuencia que tú iniciaste, con pausas de al menos 1 s | Repetir emotes en bucle ni nada sin ti |
 | Enviar tu texto `/e` justo después de tu clic o tecla | Enviar texto `/e` después de una pausa (WoW no lo permite) |
-| Aplicar su propio límite de velocidad además del del servidor | Usar botones seguros, librerías ni mensajes ocultos por la red |
+| Aplicar su propio límite de velocidad además del del servidor | Usar botones seguros, incluir librerías propias ni enviar mensajes ocultos por la red |
 | Guardar todo en tus SavedVariables | Leer nada del combate ni datos de otros jugadores |
 
 ### ¿Por qué el texto `/e` no puede ir después de una pausa?
@@ -79,6 +80,12 @@ texto no se enviaría.
 | `/panto reset` | Restablecer posición, tamaño y escala del panel |
 | `/panto debug` | Mostrar y guardar información de diagnóstico (útil para reportar errores) |
 | `/panto help` | Listar los comandos |
+
+## Versiones
+
+Pantomime sigue [Versionado Semántico](https://semver.org/lang/es/) desde su primera versión pública, la
+1.0.0: MAJOR para cambios que rompen los datos guardados o quitan funciones, MINOR para funciones nuevas y
+PATCH para correcciones. Ver el [registro de cambios](CHANGELOG.md) (en inglés).
 
 ## Reportar errores
 

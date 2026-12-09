@@ -1,86 +1,79 @@
 # Changelog
 
 All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [SemVer](https://semver.org/).
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Starting with the first public release (1.0.0),
+versions follow [SemVer](https://semver.org/): MAJOR for changes that break saved data or remove features,
+MINOR for new features, PATCH for fixes.
 
-## [Unreleased] (1.1.0)
+## [1.0.0] - Unreleased
 
-### Added
-
-- Grid view: emotes as tiles (glyph, name, 1-9 keycap and flag icons) that reflow to the panel width.
-  Switch with the button in the title bar or in Options > AddOns > Pantomime > View; the choice is saved.
-  Arrows move in both directions; headers in the "All" tab stay collapsible.
-- Drag and drop to reorder the Favorites tab, in the list and in the grid. A mint bar shows where the
-  emote lands and the list scrolls when you drag near its edge. Favorite shortcuts follow the new order.
-- Russian translation (ruRU). Titles keep the game font, since the bundled title font has no Cyrillic.
-- Minimap button (on by default): left-click opens the panel, right-click shows the wheels and options,
-  drag it around the minimap (round or square, e.g. ElvUI). When another addon has loaded LibDBIcon
-  (BigWigs, Atlas, LuckyoneUI...), the button is a LibDBIcon button, so minimap button collectors such as
-  LuckyoneUI's bar gather it; broker bars list Pantomime as a launcher. Pantomime still bundles no library.
-  Toggle it in Options or with `/panto minimap`. Useful when a UI addon hides the Addon Compartment.
-
-## [1.0.0] (not yet released)
+First public release for World of Warcraft: Forever.
 
 ### Added
 
-- Project scaffolding: TOC for WoW: Forever, SavedVariables with migrations, event dispatcher,
-  locale tables (enUS base).
-- Empty native panel (`/panto`, `/pmime`), closes with ESC, remembers its position.
-- Addon Compartment entry.
-- Live emote catalog read from the game client (every emote, in the client language, with aliases),
-  role categories and animated/voice flags.
-- Panel tabs (Favorites, Recent, Animated, Voice, All with collapsible categories), search on names and
-  aliases, keyboard control (arrows, Enter, 1-9, ESC), target header, tooltips, right-click menu,
-  resizable window.
-- `/panto <emote>`, `/panto debug`, `/panto test` (in-game rules check) and `/panto stop`.
-- Key bindings (Options > Keybindings > Pantomime): toggle the panel, open it at the cursor,
-  10 favorite shortcuts and 4 emote wheels.
-- Emote wheels: hold the key, aim, release (or click to confirm with `/panto wheelmode`); 4 to 12 slots,
-  filled from the panel's right-click menu (Wheels submenu). `/panto wheel <1-4>`.
-- "Favorite shortcut" right-click submenu; shortcut and wheel lines in emote tooltips.
-- Chat button (left-click: panel, right-click: wheels); `/panto chatbutton` shows or hides it.
+#### Emote panel
+
+- Every emote read live from the game client, in the client language, with its aliases; new emotes
+  appear on their own. Grouped by role categories (Greetings, Friendly, Laughter & fun, Emotions, Romance,
+  Hostile, Actions, Postures, Combat & group).
+- Tabs: Favorites, Recent, Animated, Voice, All (collapsible categories) and Custom. Flags for animated,
+  voice and sequence emotes always use an icon, never color alone.
+- Search as you type over names and aliases; Enter performs the first match.
+- List view (rows with commands and aliases) or grid view (tiles that reflow to the panel width). Switch
+  with the button in the title bar or in the options; the choice is saved.
+- Full keyboard control: arrows, Enter, 1-9 for the numbered rows, Shift+Enter or Shift+click to keep the
+  panel open, ESC to close.
+- Target header: emotes are aimed at your current target.
+- Right-click menu on every emote: favorites, favorite shortcuts, wheels, put the command in the chat box,
+  new custom emote from it.
+- Drag and drop to reorder the Favorites tab, in the list and in the grid; favorite shortcuts follow the
+  new order.
+- Movable and resizable panel that remembers its position, with scale (80-130 %), "open at cursor" and
+  "close after an emote" options.
+- Emote glyphs: every row, tile and wheel slot shows a small icon, by emote or by category.
+- Animated preview (experimental): hovering an emote shows your character playing it in a card beside
+  the panel. `/panto preview` turns it on or off.
+
+#### Wheels and key bindings
+
+- Up to 4 radial emote wheels with 4 to 12 slots. Hold the key, aim and release, or switch to click to
+  confirm (`/panto wheelmode`). `/panto wheel <1-4>`.
+- Wheel editor in a drawer beside the panel (`/panto wheels`): pick a wheel and a slot, then click emotes
+  to fill it.
+- Key bindings (Options > Keybindings > Pantomime): toggle the panel, open it at the cursor, 10 favorite
+  shortcuts and the 4 wheels.
+
+#### Custom emotes and sequences
+
 - Custom emotes: a game emote and/or an `/e` line with `%t` (target), `%n` (your name) and `%f` (first
-  name), plus a line for when you have no target (otherwise the sentences with `%t` are left out).
-  Written in an editor beside the panel (+ in the title bar, `/panto new`, or "New custom emote with
-  this..." on any emote) with a live preview. New "Custom" tab; custom emotes also show in search, in
-  their category under "All", and can be favorites, shortcuts and wheel slots.
-- Step sequences: each press runs the next step (emote and text); the row shows "next: step 2/4" and the
-  sequence starts over after a few idle seconds.
-- Animation sequences: one press sends the first step's text and plays every emote with pauses
-  (1-10 s). Text after a pause is never sent (WoW needs a click or key press for it) and the editor says
-  so in amber. A bar at the top shows the progress; ESC, a click on it, `/panto stop` or any other emote
-  stops it, and it stops by itself if the game refuses an emote.
-- Export and import (share button in the title bar, `/panto export`, `/panto import`): custom emotes,
-  favorites and wheels as readable JSON to paste anywhere. Imports are validated and never run as code;
-  custom emotes are added, favorites and wheels are replaced.
-- Emote data from the game files of WoW: Forever (generated by `Tools/gen_emote_flags.lua`): the
-  "animated" and "voice" flags now cover every emote, not only the client's short lists.
-- Emote glyphs: every row and wheel slot shows a small icon (by emote or by category); custom emotes can
-  pick their own in the editor.
-- Animated preview (experimental): hovering an emote in the panel shows your character playing it in a
-  card beside the panel. `/panto preview` turns it on or off.
-- `/panto debug` lists emotes the game data does not know and those taken from the Retail data.
-- Options in Options > AddOns > Pantomime (`/panto config`, or right-click in the Addon Compartment): open
-  at the cursor, close after an emote, sort by name or by use, scale, animated preview, wheel click to
-  confirm, default pause of sequences, chat and floating buttons, reset the panel or all data.
-- Optional floating button (`/panto button`): drag it anywhere; left-click opens the panel, right-click
-  the wheels.
-- "Most used" order for the Animated, Voice, All and Custom tabs.
-- Translations: Spanish (Spain and Latin America), Brazilian Portuguese, German and French.
+  name), plus a line for when you have no target. Own icon and category, live preview in the editor
+  (`/panto new`). They work everywhere game emotes do: search, favorites, shortcuts and wheels.
+- Step sequences: each press runs the next step and the sequence starts over after a few idle seconds.
+- Animation sequences: one press sends the first step's text and plays every emote with pauses of
+  1-10 s. Text after a pause is never sent (WoW needs a click or key press for it) and the editor warns
+  about it. A progress bar shows the playing sequence; ESC, a click on it, `/panto stop` or any other emote
+  stops it.
+- Export and import (`/panto export`, `/panto import`): custom emotes, favorites and wheels as readable
+  JSON. Imports are validated and never run as code.
 
-### Changed
+#### Buttons, options and languages
 
-- New visual identity "Nocturne": slate surfaces, soft corners and a mint accent instead of Blizzard's
-  gold frames. Panel, list rows (keycaps for 1-9, colored icon badges for favorite/animated/voice),
-  segmented tabs, search box, wheel, chat button and Addon Compartment icon all use it.
-- Bundled fonts (OFL): Space Grotesk for titles, Inter for text, JetBrains Mono for commands and keys.
-- Wheel editor: a drawer beside the panel (wheel button in the title bar, "Edit wheels..." in the menus,
-  `/panto wheels`). Pick a wheel and a slot, then click emotes in the list to fill it; right-click a slot
-  to empty it, change the slot count, try the wheel.
-- Wheels opened from a menu, the panel or `/panto wheel` show in the middle of the screen; only the key
-  bindings open them at the cursor.
+- Minimap button (on by default, `/panto minimap`): left-click opens the panel, right-click shows the
+  wheels and options, drag it around the minimap (round or square, e.g. ElvUI). When another addon has
+  loaded LibDBIcon (BigWigs, Atlas, LuckyoneUI...), it is a LibDBIcon button, so minimap button collectors
+  gather it; broker bars list Pantomime as a launcher. Pantomime bundles no library.
+- Addon Compartment entry, chat button (`/panto chatbutton`) and optional floating button
+  (`/panto button`).
+- Options in Options > AddOns > Pantomime (`/panto config`): panel behavior, view, sort by name or by
+  use, scale, animated preview, wheels, default pause of sequences, buttons, reset the panel or all data.
+- Own visual identity "Nocturne": slate surfaces, soft corners and a mint accent, with bundled OFL fonts
+  (Space Grotesk, Inter, JetBrains Mono).
+- Languages: English, Spanish (Spain and Latin America), Brazilian Portuguese, German, French and Russian.
+  Russian keeps the game font for titles, since the bundled title font has no Cyrillic.
 
-### Fixed
+#### Diagnostics
 
-- The client placeholder emote "UNUSED" no longer shows up in the list.
-- `/panto test` matches the chat echo by GUID and saves what it saw, so a missed echo can be diagnosed.
+- `/panto debug` prints and saves client, catalog and emote data details (useful for bug reports), and
+  `/panto test` checks the game's emote rules in your client.
+
+[1.0.0]: https://github.com/tyndorael/pantomime/releases/tag/v1.0.0

@@ -34,9 +34,10 @@ favorite hotkeys, custom roleplay emotes and sequences. Localized, dependency-fr
 - **Animated preview** (experimental): hover an emote to see your own character play it.
 - **Share**: export custom emotes, favorites and wheels as readable text and paste it in Discord.
   Imports are validated and never run as code.
-- **Native options** (Options > AddOns > Pantomime), a minimap button (works with minimap button
-  collectors and LibDataBroker bars), a chat button, an optional floating button and the Addon Compartment
-  entry.
+- **Native options** (Options > AddOns > Pantomime), a minimap button, a chat button, an optional floating
+  button and the Addon Compartment entry. When another addon has loaded LibDBIcon (BigWigs, Atlas,
+  LuckyoneUI...), the minimap button is a LibDBIcon button, so minimap button collectors (LuckyoneUI,
+  NaowhForever...) gather it and LibDataBroker bars list it.
 - Languages: English, Spanish (Spain and Latin America), Brazilian Portuguese, German, French and Russian.
 
 ## What it does and does not do
@@ -46,7 +47,7 @@ favorite hotkeys, custom roleplay emotes and sequences. Localized, dependency-fr
 | Perform an emote when you click, press a key or type a command | Emote on its own, on a timer or in reaction to events |
 | Play the emotes of a sequence you started, with pauses of at least 1 s | Loop emotes or repeat anything without you |
 | Send your `/e` text right after your click or key press | Send `/e` text after a pause (WoW does not allow it) |
-| Keep its own rate limit on top of the server's | Use secure buttons, libraries or hidden network messages |
+| Keep its own rate limit on top of the server's | Use secure buttons, bundle libraries or send hidden network messages |
 | Store everything in your SavedVariables | Read anything from combat or other players' data |
 
 ### Why can't the `/e` text come after a pause?
@@ -74,6 +75,12 @@ you press. The editor warns you in amber when a line of text would not be sent.
 | `/panto reset` | Reset the panel position, size and scale |
 | `/panto debug` | Show and save diagnostic information (useful for bug reports) |
 | `/panto help` | List the commands |
+
+## Versions
+
+Pantomime follows [Semantic Versioning](https://semver.org/) from its first public release, 1.0.0:
+MAJOR for changes that break saved data or remove features, MINOR for new features, PATCH for fixes.
+See the [changelog](CHANGELOG.md).
 
 ## Bug reports
 
