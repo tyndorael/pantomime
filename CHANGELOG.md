@@ -7,6 +7,8 @@ MINOR for new features, PATCH for fixes.
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-09
+
 ### Fixed
 
 - An emote the game refused once (for example in combat) no longer stays dimmed forever: it lights up
@@ -92,6 +94,7 @@ First public release for World of Warcraft: Forever.
 - `/panto debug` prints and saves client, catalog and emote data details (useful for bug reports), and
   `/panto test` checks the game's emote rules in your client.
 
-[Unreleased]: https://github.com/tyndorael/pantomime/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/tyndorael/pantomime/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/tyndorael/pantomime/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/tyndorael/pantomime/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/tyndorael/pantomime/releases/tag/v1.0.0
