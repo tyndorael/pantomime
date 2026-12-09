@@ -27,7 +27,8 @@
 ## AddonCompartmentFuncOnEnter: Pantomime_OnAddonCompartmentEnter
 ## AddonCompartmentFuncOnLeave: Pantomime_OnAddonCompartmentLeave
 # Interface 16001 confirmed in game (Forever 1.60.1, build 71139).
-# TODO(verify): the TGA IconTexture renders in the Forever Addon Compartment
+# IconTexture is a TGA: it renders as a LibDBIcon icon in game, and the Forever Addon Compartment loads it with
+# the same SetTexture (Blizzard_Minimap/Mainline/AddonCompartment.lua).
 # Release: add "## X-Wago-ID:" once the Wago project exists (CurseForge ID is set above).
 
 Locales\enUS.lua

@@ -54,7 +54,8 @@ local function UsesBundledFont(role)
 end
 
 --- Sets a bundled font on a FontString or EditBox, falling back to the game font if it cannot load.
--- TODO(verify): SetFont returns false for a missing font file in Forever (documented return: success).
+-- SetFont returns a truthy value when the file loads (seen in game). TODO(verify): it returns false for a
+-- missing font file in Forever (documented return: success), so the fallback below runs.
 function Theme.SetFont(fontString, role, size)
 	local file = FONT_FILES[role]
 	if file and UsesBundledFont(role) and fontString:SetFont(FONTS .. file, size, "") then
@@ -84,7 +85,6 @@ function Theme.SetColor(texture, color, alpha)
 end
 
 --- Points a texture at a rounded rectangle (radius 4, 8 or 16), drawn as a 9-slice so it stretches cleanly.
--- TODO(verify): slice corners render at their texture size in UI units.
 function Theme.SetRounded(texture, radius, outline)
 	texture:SetTexture(TEXTURES .. "Round" .. radius .. (outline and "Line" or "Fill"))
 	texture:SetTextureSliceMargins(radius, radius, radius, radius)

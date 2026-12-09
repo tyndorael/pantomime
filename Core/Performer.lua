@@ -44,6 +44,24 @@ local function RecordError(key, err)
 	debug.errors[key] = tostring(err):sub(1, MAX_ERROR_LENGTH)
 end
 
+--- Marks or clears `token` in debug.restricted (rows and tiles dim marked tokens). A refusal can depend on
+--- the situation (combat, instance...), so the next success clears the mark. Fires
+--- PANTOMIME_RESTRICTED_CHANGED only when the mark actually changes.
+local function SetRestricted(token, isRestricted)
+	local debug = ns.db.debug
+	local marked = debug.restricted ~= nil and debug.restricted[token] == true
+	if marked == isRestricted then
+		return
+	end
+	if isRestricted then
+		debug.restricted = debug.restricted or {}
+		debug.restricted[token] = true
+	else
+		debug.restricted[token] = nil
+	end
+	ns.Events:Fire("PANTOMIME_RESTRICTED_CHANGED", token, isRestricted)
+end
+
 local function InterpretReturn(ret)
 	if ret == nil then
 		return false
@@ -94,10 +112,10 @@ function Performer:Emote(token, opts)
 
 	ns.db.debug.lastPerformReturn = tostring(ret)
 	if InterpretReturn(ret) then
-		ns.db.debug.restricted = ns.db.debug.restricted or {}
-		ns.db.debug.restricted[token] = true
+		SetRestricted(token, true)
 		return Result.RESTRICTED, ret
 	end
+	SetRestricted(token, false)
 
 	if not opts.diagnostic and not opts.noRecord then
 		ns.Usage.Record(ns.charDB, token)

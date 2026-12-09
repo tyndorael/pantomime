@@ -193,8 +193,10 @@ tests/     busted specs (*_spec.lua); fixtures/forever_tokens.lua = real token l
   next SavedVariables before trusting echo-based results.
 - Confirmed facts from `/panto debug`: `## Interface: 16001`, `WOW_PROJECT_ID` 18, `MAXEMOTEINDEX` 628,
   257 tokens / 325 commands. `DoEmote` still exists in Forever, but we never call it.
-- Theme rendering is not yet seen in game: 9-slice corner size of `SetTextureSliceMargins`, TGA
-  `IconTexture` in the Addon Compartment, and `SetFont` returning false for a missing font file.
+- **Confirmed in game (screenshots, build 71346):** bundled fonts load (`SetFont` returns truthy on success),
+  9-slice corners of `SetTextureSliceMargins` render at radius size, and the TGA logo shows as a LibDBIcon
+  icon (the Forever Addon Compartment loads `IconTexture` with the same `SetTexture`). Still unseen:
+  `SetFont` returning false for a missing font file (the fallback path).
 
 ## Tooling
 

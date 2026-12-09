@@ -7,6 +7,11 @@ MINOR for new features, PATCH for fixes.
 
 ## [Unreleased]
 
+### Fixed
+
+- An emote the game refused once (for example in combat) no longer stays dimmed forever: it lights up
+  again the next time it works, and an open panel updates right away.
+
 ## [1.0.1] - 2026-12-09
 
 ### Fixed

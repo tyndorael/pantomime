@@ -1062,5 +1062,7 @@ end
 
 ns.Events:On("PANTOMIME_READY", RefreshIfShown)
 ns.Events:On("PANTOMIME_CUSTOM_CHANGED", RefreshIfShown)
+-- An emote was refused (dimmed) or worked again after a refusal (undimmed).
+ns.Events:On("PANTOMIME_RESTRICTED_CHANGED", RefreshIfShown)
 -- Step labels ("step 2/4") and the playing marker of chains.
 ns.Events:On("PANTOMIME_SEQUENCE_CHANGED", RefreshIfShown)
