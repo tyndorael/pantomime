@@ -101,6 +101,14 @@ local function Sorted(entries)
 	return entries
 end
 
+--- Browsing tabs (Animated, Voice, All) leave hidden emotes out unless the player shows them.
+local function Browsable(entries)
+	if ns.db.settings.showHidden then
+		return entries
+	end
+	return ns.Usage.WithoutHidden(ns.db, entries)
+end
+
 local function AddEntries(elements, entries)
 	for _, entry in ipairs(entries) do
 		elements[#elements + 1] = { kind = "emote", entry = entry }
@@ -118,7 +126,7 @@ local function BuildAllTab(elements, catalog)
 		end
 		list[#list + 1] = entry
 	end
-	for _, entry in ipairs(catalog.list) do
+	for _, entry in ipairs(Browsable(catalog.list)) do
 		File(entry)
 	end
 	for _, entry in ipairs(ns.Runner:GetCustomList()) do
@@ -159,9 +167,9 @@ local function BuildElements()
 		elseif state.tab == "CUSTOM" then
 			AddEntries(elements, Sorted(ns.Runner:GetCustomList()))
 		elseif state.tab == "ANIMATED" then
-			AddEntries(elements, Sorted(ns.Catalog.Filter(catalog, IsAnimated)))
+			AddEntries(elements, Sorted(Browsable(ns.Catalog.Filter(catalog, IsAnimated))))
 		elseif state.tab == "VOICE" then
-			AddEntries(elements, Sorted(ns.Catalog.Filter(catalog, IsVoice)))
+			AddEntries(elements, Sorted(Browsable(ns.Catalog.Filter(catalog, IsVoice))))
 		else
 			BuildAllTab(elements, catalog)
 		end
@@ -376,6 +384,14 @@ local function OpenContextMenu(owner, entry)
 			end)
 			root:CreateButton(L.MENU_PUT_IN_CHAT, function()
 				ChatFrameUtil.OpenChat(entry.command .. " ")
+			end)
+			local isHidden = ns.Usage.IsHidden(ns.db, key)
+			root:CreateButton(isHidden and L.MENU_UNHIDE or L.MENU_HIDE, function()
+				ns.Usage.SetHidden(ns.db, key, not isHidden)
+				if not isHidden then
+					ns.Print(L.HIDDEN_DONE:format(entry.name))
+				end
+				Panel:Refresh(true)
 			end)
 		end
 	end)

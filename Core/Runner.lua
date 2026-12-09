@@ -12,7 +12,8 @@ ns.Runner = Runner
 
 local customList, customByKey = {}, {}
 local stepStates = {} -- custom id -> { index, at } for step sequences (not saved)
-local playing -- the running chain: { key, entry, index, total, serial }
+local lastLines = {} -- "<custom id>:<step>" -> random line sent last, so it is not repeated (not saved)
+local playing -- the running chain: { key, entry, index, total, serial, aim }
 local serial = 0
 
 -- Lookup ----------------------------------------------------------------------------------------------
@@ -77,16 +78,53 @@ function Runner:ValidationOptions()
 	}
 end
 
+--- `value`, or nil when it is a secret value (Midnight restrictions): secrets cannot even be tested.
+local function Plain(value)
+	if issecretvalue and issecretvalue(value) then
+		return nil
+	end
+	return value
+end
+
 --- Names for %t, %n and %f. A secret or missing target name counts as "no target".
-function Runner:TextContext()
+--- aim (from Runner:MouseoverPlayer) replaces the current target.
+function Runner:TextContext(aim)
 	local target
-	if UnitExists("target") then
-		local name = UnitName("target")
-		if not (issecretvalue and issecretvalue(name)) and type(name) == "string" and name ~= "" then
+	if aim then
+		target = aim.name
+	elseif Plain(UnitExists("target")) then
+		local name = Plain(UnitName("target"))
+		if type(name) == "string" and name ~= "" then
 			target = name
 		end
 	end
 	return { target = target, player = UnitName("player") }
+end
+
+--- The player under the mouse when a shortcut or wheel key is pressed: { name, fullName = "Name-Realm" for
+--- other realms }, or nil when the option is off, the mouse is not on another player or a value is secret.
+--- C_ChatInfo.PerformEmote takes a player name like a typed "/wave Name" (Blizzard's chat edit box passes the
+--- typed text). TODO(verify): names from another realm ("Name-Realm") in game.
+function Runner:MouseoverPlayer()
+	if not ns.db.settings.mouseoverTarget then
+		return nil
+	end
+	if not Plain(UnitExists("mouseover")) or not Plain(UnitIsPlayer("mouseover")) then
+		return nil
+	end
+	if Plain(UnitIsUnit("mouseover", "player")) ~= false then
+		return nil -- yourself, or unknown
+	end
+	local name, realm = UnitName("mouseover")
+	name, realm = Plain(name), Plain(realm)
+	if type(name) ~= "string" or name == "" then
+		return nil
+	end
+	local fullName = name
+	if type(realm) == "string" and realm ~= "" then
+		fullName = name .. "-" .. realm
+	end
+	return { name = name, fullName = fullName }
 end
 
 --- Glyph name for any entry: a custom emote's own glyph, else the token's or its category's.
@@ -138,8 +176,8 @@ end
 local Result = ns.Performer.Result
 
 --- Feedback for one emote of a custom emote. Returns true when it went through.
-local function PerformToken(token, entry)
-	local result = ns.Performer:Emote(token, { noRecord = true })
+local function PerformToken(token, entry, aim)
+	local result = ns.Performer:Emote(token, { noRecord = true, target = aim and aim.fullName })
 	if result == Result.RESTRICTED then
 		local emote = ns.catalog and ns.catalog.byToken[token]
 		ns.Print(L.EMOTE_RESTRICTED:format(emote and emote.name or token))
@@ -149,19 +187,28 @@ local function PerformToken(token, entry)
 	return result == Result.OK, result
 end
 
+--- The /e line of a step for this press: one of its lines at random, not the one sent last time.
+local function StepText(entry, stepIndex, step, aim)
+	local memoryKey = entry.id .. ":" .. stepIndex
+	local line = Custom.PickLine(#Custom.TextLines(step), lastLines[memoryKey])
+	lastLines[memoryKey] = line
+	return Custom.ResolveText(step, Runner:TextContext(aim), line)
+end
+
 --- Runs one planned action. Text only when the action allows it (first action, inside the press).
-local function RunAction(entry, action, fromHardwareEvent)
+--- aim: the player under the mouse (Runner:MouseoverPlayer), or nil for the current target.
+local function RunAction(entry, action, fromHardwareEvent, aim)
 	local step = entry.def.steps[action.step]
 	local anyOk = false
 	if action.allowText and step then
-		local text = Custom.ResolveText(step, Runner:TextContext())
+		local text = StepText(entry, action.step, step, aim)
 		if text then
 			local result = ns.Performer:Text(text, { fromHardwareEvent = fromHardwareEvent })
 			anyOk = result == Result.OK
 		end
 	end
 	if action.token then
-		local ok, result = PerformToken(action.token, entry)
+		local ok, result = PerformToken(action.token, entry, aim)
 		anyOk = anyOk or ok
 		if result == Result.RESTRICTED or result == Result.ERROR then
 			return anyOk, true
@@ -193,7 +240,7 @@ local function ScheduleNext(actions, index, mySerial)
 		end
 		playing.index = index
 		ns.Events:Fire("PANTOMIME_SEQUENCE_CHANGED")
-		local _, failed = RunAction(playing.entry, action, false)
+		local _, failed = RunAction(playing.entry, action, false, playing.aim)
 		if failed then
 			-- TODO(verify): emotes from a timer in combat and in instances. Stop at the first refusal.
 			ns.Print(L.SEQUENCE_STOPPED:format(playing.entry.name))
@@ -229,13 +276,13 @@ local function PerformCustom(entry, opts)
 	end
 	Sequence.NextStep(state, def, now)
 
-	local ok, failed = RunAction(entry, first, opts.fromHardwareEvent)
+	local ok, failed = RunAction(entry, first, opts.fromHardwareEvent, opts.aim)
 	if ok then
 		Record(entry)
 	end
 	if def.mode == Custom.MODE.CHAIN and #actions > 1 and not failed then
 		serial = serial + 1
-		playing = { key = entry.key, entry = entry, index = 1, total = #actions, serial = serial }
+		playing = { key = entry.key, entry = entry, index = 1, total = #actions, serial = serial, aim = opts.aim }
 		ns.Events:Fire("PANTOMIME_SEQUENCE_CHANGED")
 		ScheduleNext(actions, 2, serial)
 	elseif def.mode == Custom.MODE.STEPS then
@@ -245,6 +292,7 @@ local function PerformCustom(entry, opts)
 end
 
 --- Performs an entry from a click or key press. opts.fromHardwareEvent must be true when called from one.
+--- opts.aim (Runner:MouseoverPlayer) aims the emotes and %t at that player instead of the current target.
 --- Any new emote stops a running chain first.
 function Runner:Perform(entry, opts)
 	opts = opts or {}
@@ -255,7 +303,10 @@ function Runner:Perform(entry, opts)
 		return PerformCustom(entry, opts)
 	end
 	self:Stop()
-	return ns.Performer:EmoteWithFeedback(entry, opts)
+	return ns.Performer:EmoteWithFeedback(entry, {
+		fromHardwareEvent = opts.fromHardwareEvent,
+		target = opts.aim and opts.aim.fullName,
+	})
 end
 
 -- Lifecycle -------------------------------------------------------------------------------------------

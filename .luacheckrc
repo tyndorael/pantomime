@@ -59,6 +59,8 @@ read_globals = {
 	"UnitName",
 	"UnitGUID",
 	"UnitExists",
+	"UnitIsPlayer",
+	"UnitIsUnit",
 	"UnitFactionGroup",
 	"Ambiguate",
 	-- Frames / UI

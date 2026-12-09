@@ -28,6 +28,8 @@ ns.DB_DEFAULTS = {
 		showPreview = true, -- animated preview beside the panel (UI/Preview.lua)
 		sortMode = "alpha", -- "alpha" or "usage": order of the Animated, Voice, All and Custom tabs
 		chainDelay = 2, -- seconds between the steps of a new animation sequence (editor default)
+		showHidden = false, -- show hidden emotes (dimmed) in the Animated, Voice and All tabs
+		mouseoverTarget = true, -- shortcuts and wheels aim at the player under the mouse (Runner:MouseoverPlayer)
 	},
 	floating = {}, -- point = { point, relativePoint, x, y } of the floating button, once moved
 	minimap = {}, -- LibDBIcon-style db of the minimap button: minimapPos (degrees), hide (UI/MinimapButton.lua)
@@ -36,6 +38,7 @@ ns.DB_DEFAULTS = {
 		collapsed = {}, -- category id -> true when folded in the "All" tab
 	},
 	favorites = { "WAVE", "BOW", "DANCE", "CHEER", "THANK", "LAUGH", "SALUTE", "SIT", "HELLO", "BYE" },
+	hidden = {}, -- key -> true: kept out of the Animated, Voice and All tabs (Core/Usage.lua)
 	-- Wheel 1 starts with the first 8 default favorites; wheels 2-4 are created when the player assigns to them.
 	wheels = {
 		{ size = 8, slots = { "WAVE", "BOW", "DANCE", "CHEER", "THANK", "LAUGH", "SALUTE", "SIT" } },

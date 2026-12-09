@@ -1,6 +1,7 @@
 -- Custom emote editor: a drawer docked beside the panel, like the wheel editor.
 -- Name, category and type on top; then one step at a time (step pills for sequences): its game emote
--- (picked by clicking an emote in the panel list), its /e text and the text used when there is no target.
+-- (picked by clicking an emote in the panel list), its /e text (up to Custom.MAX_LINES lines, one picked at
+-- random per use) and the text used when there is no target.
 -- A live preview shows the final lines; amber notes explain what the game would not allow.
 local _, ns = ...
 local L = ns.L
@@ -11,10 +12,12 @@ local Custom = ns.Custom
 local Editor = {}
 ns.Editor = Editor
 
-local WIDTH, HEIGHT = 320, 600
+local WIDTH, HEIGHT = 320, 626
 local PAD = 14
 local PILL_SIZE = 22
 local PILL_GAP = 4
+local LINE_SIZE = 18 -- chips of the random /e lines
+local LINE_GAP = 4
 local CATEGORY_WIDTH = 112
 local ICON_BUTTON_SIZE = 30
 
@@ -24,6 +27,7 @@ local frame
 local state = {
 	draft = nil, -- the emote being edited (plain table, saved through Custom.Normalize)
 	step = 1, -- step being edited
+	line = 1, -- /e line of that step being edited (1 = text, 2+ = random variants)
 }
 
 local function NewDraft()
@@ -53,6 +57,32 @@ local function IsSequence()
 	return state.draft.mode ~= Custom.MODE.SINGLE
 end
 
+--- The /e lines of a step while editing: text, then its variants. Empty lines are kept so their chips stay
+--- until saving (Custom.Normalize drops them).
+local function DraftLines(step)
+	local lines = { step.text or "" }
+	for _, line in ipairs(step.variants or {}) do
+		lines[#lines + 1] = line
+	end
+	return lines
+end
+
+local function StoreLines(step, lines)
+	step.text = lines[1] ~= "" and lines[1] or nil
+	local variants = {}
+	for index = 2, #lines do
+		variants[index - 1] = lines[index]
+	end
+	step.variants = #variants > 0 and variants or nil
+end
+
+--- The line being edited as a one-line step, for the preview.
+local function PreviewStep()
+	local step = CurrentStep()
+	local line = DraftLines(step)[state.line] or ""
+	return { text = line ~= "" and line or nil, altText = step.altText }
+end
+
 -- Refresh ---------------------------------------------------------------------------------------------
 
 local function PaintPills()
@@ -62,7 +92,7 @@ local function PaintPills()
 		if shown and index <= count then
 			local active = index == state.step
 			local step = state.draft.steps[index]
-			local filled = step.token ~= nil or step.text ~= nil
+			local filled = step.token ~= nil or step.text ~= nil or step.variants ~= nil
 			Theme.SetColor(pill.Fill, active and COLOR.accent or COLOR.ground)
 			Theme.SetColor(pill.Border, active and COLOR.accent or COLOR.line)
 			Theme.SetTextColor(pill.Label, active and COLOR.ground or (filled and COLOR.text or COLOR.muted))
@@ -118,8 +148,29 @@ local function PreviewLine(prefix, step, ctx, player)
 	return prefix .. (text and (player .. " " .. text) or L.EDITOR_PREVIEW_NO_TEXT)
 end
 
+--- Chips of the random lines: one per line of the current step, plus "+" while there is room.
+local function PaintLines()
+	local lines = DraftLines(CurrentStep())
+	for index, chip in ipairs(frame.Lines) do
+		if index <= #lines then
+			local active = index == state.line
+			Theme.SetColor(chip.Fill, active and COLOR.accent or COLOR.ground)
+			Theme.SetColor(chip.Border, active and COLOR.accent or COLOR.line)
+			local filled = lines[index] ~= ""
+			Theme.SetTextColor(chip.Label, active and COLOR.ground or (filled and COLOR.text or COLOR.muted))
+			chip:Show()
+		else
+			chip:Hide()
+		end
+	end
+	local add = frame.AddLine
+	add:SetShown(#lines < Custom.MAX_LINES)
+	add:ClearAllPoints()
+	add:SetPoint("LEFT", frame.Lines[1], "LEFT", #lines * (LINE_SIZE + LINE_GAP), 0)
+end
+
 local function PaintPreview()
-	local step = CurrentStep()
+	local step = PreviewStep()
 	local ctx = ns.Runner:TextContext()
 	local player = ctx.player or ""
 	local lines = {}
@@ -175,8 +226,11 @@ local function Refresh()
 	end
 
 	local step = CurrentStep()
-	frame.TextBox:SetText(step.text or "")
+	local lines = DraftLines(step)
+	state.line = math.max(1, math.min(state.line, #lines))
+	frame.TextBox:SetText(lines[state.line])
 	frame.AltBox:SetText(step.altText or "")
+	PaintLines()
 	PaintPicker()
 	PaintStepper()
 	PaintPreview()
@@ -186,7 +240,37 @@ end
 
 local function SelectStep(index)
 	state.step = index
+	state.line = 1
 	Refresh()
+end
+
+local function SelectLine(index)
+	state.line = index
+	Refresh()
+end
+
+local function AddLine()
+	local step = CurrentStep()
+	local lines = DraftLines(step)
+	if #lines >= Custom.MAX_LINES then
+		return
+	end
+	lines[#lines + 1] = ""
+	StoreLines(step, lines)
+	SelectLine(#lines)
+	frame.TextBox:SetFocus()
+end
+
+local function RemoveLine(index)
+	local step = CurrentStep()
+	local lines = DraftLines(step)
+	if #lines <= 1 then
+		return
+	end
+	table.remove(lines, index)
+	StoreLines(step, lines)
+	state.error = nil
+	SelectLine(math.min(state.line, #lines))
 end
 
 local function AddStep()
@@ -465,6 +549,59 @@ local function CreatePicker(f)
 	f.Picker = picker
 end
 
+local function HideTooltip()
+	GameTooltip:Hide()
+end
+
+--- "Random lines: [1] [2] [+]" under the text box. Click a chip to edit that line, right-click to remove it.
+local function CreateLineChips(f)
+	local label = Theme.CreateText(f, "body", 11, COLOR.muted)
+	label:SetPoint("TOPLEFT", PAD, -360)
+	label:SetText(L.EDITOR_LINES)
+
+	f.Lines = {}
+	for index = 1, Custom.MAX_LINES do
+		local chip = CreateFrame("Button", nil, f)
+		chip:SetSize(LINE_SIZE, LINE_SIZE)
+		chip:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+		chip.Fill = Theme.CreateRounded(chip, "BACKGROUND", 0, 4, COLOR.ground)
+		chip.Border = Theme.CreateRounded(chip, "BACKGROUND", 1, 4, COLOR.line, 1, true)
+		chip.Label = Theme.CreateText(chip, "mono", 10, COLOR.muted)
+		chip.Label:SetPoint("CENTER")
+		chip.Label:SetText(index)
+		chip:SetPoint("LEFT", label, "RIGHT", 8 + (index - 1) * (LINE_SIZE + LINE_GAP), 0)
+		chip:SetScript("OnClick", function(_, mouseButton)
+			if mouseButton == "RightButton" then
+				RemoveLine(index)
+			else
+				SelectLine(index)
+			end
+		end)
+		chip:SetScript("OnEnter", function(self)
+			local count = #DraftLines(CurrentStep())
+			GameTooltip:SetOwner(self, "ANCHOR_TOP")
+			GameTooltip_SetTitle(GameTooltip, L.EDITOR_LINE_N:format(index, count))
+			if count > 1 then
+				Theme.AddTooltipHint(GameTooltip, L.EDITOR_LINE_REMOVE)
+			end
+			GameTooltip:Show()
+		end)
+		chip:SetScript("OnLeave", HideTooltip)
+		f.Lines[index] = chip
+	end
+
+	local add = Theme.CreateIconButton(f, "Plus", LINE_SIZE, 10)
+	add:SetScript("OnClick", AddLine)
+	add:HookScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_TOP")
+		GameTooltip_SetTitle(GameTooltip, L.EDITOR_ADD_LINE)
+		GameTooltip_AddColoredLine(GameTooltip, L.EDITOR_ADD_LINE_TOOLTIP, COLOR.text, true)
+		GameTooltip:Show()
+	end)
+	add:HookScript("OnLeave", HideTooltip)
+	f.AddLine = add
+end
+
 local function CreateTextFields(f)
 	local textLabel = Theme.CreateLabel(f, L.EDITOR_TEXT)
 	textLabel:SetPoint("TOPLEFT", PAD, -308)
@@ -474,11 +611,13 @@ local function CreateTextFields(f)
 	text.Placeholder:SetText(L.EDITOR_TEXT_PLACEHOLDER)
 	f.TextBox = text
 
+	CreateLineChips(f)
+
 	local altLabel = Theme.CreateLabel(f, L.EDITOR_ALT_TEXT)
-	altLabel:SetPoint("TOPLEFT", PAD, -362)
+	altLabel:SetPoint("TOPLEFT", PAD, -388)
 	local alt = Theme.CreateEditBox(f, Custom.MAX_TEXT)
-	alt:SetPoint("TOPLEFT", PAD, -376)
-	alt:SetPoint("TOPRIGHT", -PAD, -376)
+	alt:SetPoint("TOPLEFT", PAD, -402)
+	alt:SetPoint("TOPRIGHT", -PAD, -402)
 	alt.Placeholder:SetText(L.EDITOR_ALT_PLACEHOLDER)
 	f.AltBox = alt
 
@@ -494,7 +633,20 @@ local function CreateTextFields(f)
 			PaintPreview()
 		end
 	end
-	Bind(text, "text")
+	-- The text box edits the selected random line (line 1 is the step's text).
+	text.onChange = function(self, userInput)
+		if not userInput then
+			return
+		end
+		local step = CurrentStep()
+		local lines = DraftLines(step)
+		lines[state.line] = self:GetText() or ""
+		StoreLines(step, lines)
+		state.error = nil
+		PaintPills()
+		PaintLines()
+		PaintPreview()
+	end
 	Bind(alt, "altText")
 
 	-- Tab cycles name -> text -> no-target text.
@@ -512,8 +664,8 @@ end
 local function CreateStepper(f)
 	local stepper = CreateFrame("Frame", nil, f)
 	stepper:SetHeight(26)
-	stepper:SetPoint("TOPLEFT", PAD, -416)
-	stepper:SetPoint("TOPRIGHT", -PAD, -416)
+	stepper:SetPoint("TOPLEFT", PAD, -442)
+	stepper:SetPoint("TOPRIGHT", -PAD, -442)
 	stepper.Label = Theme.CreateText(stepper, "body", 12, COLOR.muted)
 	stepper.Label:SetPoint("LEFT")
 
@@ -537,11 +689,11 @@ end
 
 local function CreatePreview(f)
 	local label = Theme.CreateLabel(f, L.EDITOR_PREVIEW)
-	label:SetPoint("TOPLEFT", PAD, -452)
+	label:SetPoint("TOPLEFT", PAD, -478)
 
 	local well = Theme.CreateWell(f)
-	well:SetPoint("TOPLEFT", PAD, -466)
-	well:SetPoint("TOPRIGHT", -PAD, -466)
+	well:SetPoint("TOPLEFT", PAD, -492)
+	well:SetPoint("TOPRIGHT", -PAD, -492)
 	well:SetHeight(58)
 	local preview = Theme.CreateText(well, "body", 12)
 	preview:SetPoint("TOPLEFT", 10, -9)
@@ -625,6 +777,7 @@ function Editor:Open(def, opts)
 	frame = frame or Create()
 	state.draft = def and CopyDraft(def) or NewDraft()
 	state.step = 1
+	state.line = 1
 	state.error = nil
 	if opts and opts.token then
 		state.draft.steps[1].token = opts.token

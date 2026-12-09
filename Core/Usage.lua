@@ -1,4 +1,4 @@
--- Recent emotes and usage counts (per character, PantomimeCharDB).
+-- Recent emotes and usage counts (per character, PantomimeCharDB), favorites and hidden emotes (PantomimeDB).
 -- PURE MODULE: functions take the DB table explicitly so they can be tested without the client.
 local _, ns = ...
 
@@ -112,6 +112,47 @@ function Usage.MoveFavoriteTo(db, token, targetToken, after)
 	local position = after and target + 1 or target
 	table.insert(favorites, position, token)
 	return position ~= from
+end
+
+--- Hidden emotes (PantomimeDB.hidden, key -> true) stay out of the browsing tabs (Animated, Voice, All).
+--- Search, favorites, recents and wheels still show them: hiding is about the lists, not the emote.
+function Usage.IsHidden(db, key)
+	return type(db.hidden) == "table" and db.hidden[key] == true
+end
+
+function Usage.SetHidden(db, key, isHidden)
+	if type(db.hidden) ~= "table" then
+		db.hidden = {}
+	end
+	db.hidden[key] = isHidden and true or nil
+end
+
+function Usage.HiddenCount(db)
+	local count = 0
+	for _, isHidden in pairs(type(db.hidden) == "table" and db.hidden or {}) do
+		if isHidden == true then
+			count = count + 1
+		end
+	end
+	return count
+end
+
+--- Puts every hidden emote back in the lists. Returns how many there were.
+function Usage.UnhideAll(db)
+	local count = Usage.HiddenCount(db)
+	db.hidden = {}
+	return count
+end
+
+--- Copy of `entries` without the hidden ones (same order).
+function Usage.WithoutHidden(db, entries)
+	local visible = {}
+	for _, entry in ipairs(entries) do
+		if not Usage.IsHidden(db, entry.key) then
+			visible[#visible + 1] = entry
+		end
+	end
+	return visible
 end
 
 --- Copy of `entries` ordered by use on this character (most used first). Ties keep their input order,

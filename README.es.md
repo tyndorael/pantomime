@@ -25,18 +25,21 @@ gratis.
   grupo).
 - **Búsqueda mientras escribes** en nombres y alias; Enter ejecuta la primera coincidencia.
 - **Pestañas**: Favoritos, Recientes, Animados, Voz, Todos (categorías plegables) y Propios. Los emotes
-  animados, con voz y las secuencias llevan un ícono (nunca solo un color).
+  animados, con voz y las secuencias llevan un ícono (nunca solo un color). Oculta de las listas los emotes
+  que nunca usas (clic derecho); la búsqueda los sigue encontrando.
 - **Lista o cuadrícula**: filas con comandos y alias, o una cuadrícula de casillas que muestra más emotes a la
   vez.
 - **Control total con teclado**: flechas para moverte, Enter para ejecutar, 1-9 para las filas
   numeradas, Shift+Enter o Shift+clic para no cerrar el panel, ESC para cerrarlo.
-- **Usa tu objetivo**: el encabezado muestra tu objetivo y los emotes van dirigidos a él.
+- **Usa tu objetivo**: el encabezado muestra tu objetivo y los emotes van dirigidos a él. Los atajos de
+  favoritos y las ruedas apuntan en cambio al jugador bajo el ratón, si hay uno.
 - **Ruedas de emotes**: hasta 4 ruedas radiales de 4 a 12 casillas. Mantén la tecla, apunta y suelta. O
   cámbialas a clic para confirmar.
 - **Atajos de favoritos**: asigna teclas a tus 10 primeros favoritos (Opciones > Asignación de teclas >
   Pantomime). Arrastra los favoritos para cambiar su orden.
 - **Emotes propios**: un emote del juego y/o una línea `/e` con `%t` (objetivo), `%n` (tu nombre) y `%f`
-  (nombre de pila), con otra línea para cuando no tienes objetivo. Elige su ícono y su categoría.
+  (nombre de pila), con otra línea para cuando no tienes objetivo. Dale hasta 5 líneas y cada uso elige
+  una al azar. Elige su ícono y su categoría.
 - **Secuencias**: por pasos (cada uso ejecuta el siguiente paso) y de animaciones (un uso reproduce
   varios emotes con pausas).
 - **Vista previa animada** (experimental): pasa el mouse por un emote para ver a tu propio personaje
@@ -57,7 +60,7 @@ gratis.
 | Reproducir los emotes de una secuencia que tú iniciaste, con pausas de al menos 1 s | Repetir emotes en bucle ni nada sin ti |
 | Enviar tu texto `/e` justo después de tu clic o tecla | Enviar texto `/e` después de una pausa (WoW no lo permite) |
 | Aplicar su propio límite de velocidad además del del servidor | Usar botones seguros, incluir librerías propias ni enviar mensajes ocultos por la red |
-| Guardar todo en tus SavedVariables | Leer nada del combate ni datos de otros jugadores |
+| Guardar todo en tus SavedVariables | Leer nada del combate ni datos de otros jugadores, salvo el nombre del jugador al que apuntas |
 
 ### ¿Por qué el texto `/e` no puede ir después de una pausa?
 

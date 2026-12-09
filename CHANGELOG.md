@@ -7,6 +7,18 @@ MINOR for new features, PATCH for fixes.
 
 ## [Unreleased]
 
+### Added
+
+- Hide emotes you never use: right-click > "Hide from the lists" keeps them out of the Animated, Voice and
+  All tabs. Search still finds them (dimmed), and favorites, recents and wheels are not affected. Options
+  can show hidden emotes again or unhide them all.
+- Random lines for custom emotes: a step can have up to 5 `/e` lines, and each use sends one at random,
+  never the same one twice in a row. Add lines with the chips under the text box in the editor; the text
+  for "no target" stands in for any of them. Exports and imports keep the lines.
+- Aim at the player under the mouse: favorite hotkeys and wheels send the emote (and `%t`) to the player
+  under the mouse when you press the key, instead of your target. The wheel shows that player's name in
+  mint. On by default; turn it off in Options > Wheels.
+
 ## [1.0.2] - 2026-12-09
 
 ### Fixed

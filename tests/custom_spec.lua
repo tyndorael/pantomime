@@ -91,6 +91,86 @@ describe("Core/Custom.lua", function()
 		end)
 	end)
 
+	describe("random lines", function()
+		local ctxTarget = { target = "Thrall", player = "Jaina" }
+		local ctxAlone = { player = "Jaina" }
+
+		--- random(n) that returns the queued values in order.
+		local function Queue(...)
+			local values = { ... }
+			return function(n)
+				local value = table.remove(values, 1)
+				assert(value >= 1 and value <= n, "queued value out of range")
+				return value
+			end
+		end
+
+		it("lists text then variants, skipping empty ones", function()
+			assert.are.same({ "a", "b", "c" }, Custom.TextLines({ text = "a", variants = { "b", "", "c" } }))
+			assert.are.same({}, Custom.TextLines({ variants = { "b" } })) -- no text: nothing is sent
+			assert.are.same({}, Custom.TextLines(nil))
+		end)
+
+		it("resolves the picked line and falls back to altText per line", function()
+			local step = { text = "waves.", variants = { "bows to %t." }, altText = "bows." }
+			assert.are.equal("waves.", Custom.ResolveText(step, ctxTarget))
+			assert.are.equal("bows to Thrall.", Custom.ResolveText(step, ctxTarget, 2))
+			assert.are.equal("bows.", Custom.ResolveText(step, ctxAlone, 2))
+			assert.is_nil(Custom.ResolveText(step, ctxTarget, 3))
+		end)
+
+		it("picks any line the first time and never the last one again", function()
+			assert.are.equal(1, Custom.PickLine(1, 1, Queue()))
+			assert.are.equal(1, Custom.PickLine(0, nil, Queue()))
+			assert.are.equal(3, Custom.PickLine(3, nil, Queue(3)))
+			-- last = 2: random(2) maps 1 -> 1 and 2 -> 3.
+			assert.are.equal(1, Custom.PickLine(3, 2, Queue(1)))
+			assert.are.equal(3, Custom.PickLine(3, 2, Queue(2)))
+			assert.are.equal(2, Custom.PickLine(2, 1, Queue(1)))
+			-- A stale last index (the emote lost lines) is ignored.
+			assert.are.equal(2, Custom.PickLine(2, 5, Queue(2)))
+		end)
+
+		it("never repeats a line with the default random", function()
+			local last
+			for _ = 1, 50 do
+				local pick = Custom.PickLine(3, last)
+				assert.are_not.equal(last, pick)
+				assert.is_true(pick >= 1 and pick <= 3)
+				last = pick
+			end
+		end)
+
+		it("normalizes lines: trims, drops empty ones, promotes and caps", function()
+			local def = Custom.Normalize({
+				name = "X",
+				steps = { { text = "  ", variants = { " a ", "", "b", "c", "d", "e", "f", 7 } } },
+			}, opts)
+			assert.are.equal("a", def.steps[1].text)
+			assert.are.same({ "b", "c", "d", "e" }, def.steps[1].variants)
+			assert.are.equal(Custom.MAX_LINES, #Custom.TextLines(def.steps[1]))
+			def = Custom.Normalize({ name = "X", steps = { { text = "a", variants = { "" } } } }, opts)
+			assert.is_nil(def.steps[1].variants)
+			def = Custom.Normalize({ name = "X", steps = { { token = "WAVE", variants = "oops" } } }, opts)
+			assert.is_nil(def.steps[1].variants)
+		end)
+
+		it("warns about a variant that uses %t without an alternative text", function()
+			local def = { mode = "single", steps = { { text = "waves.", variants = { "hugs %t." } } } }
+			assert.are.same({ { step = 1, code = "NO_ALT_TEXT" } }, Custom.Warnings(def))
+		end)
+
+		it("counts the lines of the first step on the entry", function()
+			local entry = Custom.BuildEntry({
+				id = 1,
+				name = "X",
+				mode = "single",
+				steps = { { text = "a", variants = { "b" } } },
+			})
+			assert.are.equal(2, entry.lineCount)
+		end)
+	end)
+
 	describe("TruncateUtf8", function()
 		it("backs off to a character boundary", function()
 			assert.are.equal("ab", Custom.TruncateUtf8("abñ", 3))

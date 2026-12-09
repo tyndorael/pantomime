@@ -84,6 +84,51 @@ describe("Core/Usage.lua", function()
 		end)
 	end)
 
+	describe("hidden emotes", function()
+		local function Keys(entries)
+			local keys = {}
+			for i, entry in ipairs(entries) do
+				keys[i] = entry.key
+			end
+			return keys
+		end
+
+		it("hides and shows keys, also without a hidden table", function()
+			local db = {}
+			assert.is_false(Usage.IsHidden(db, "WAVE"))
+			Usage.SetHidden(db, "WAVE", true)
+			Usage.SetHidden(db, "custom:3", true)
+			assert.is_true(Usage.IsHidden(db, "WAVE"))
+			assert.are.equal(2, Usage.HiddenCount(db))
+			Usage.SetHidden(db, "WAVE", false)
+			assert.is_false(Usage.IsHidden(db, "WAVE"))
+			assert.is_nil(db.hidden.WAVE) -- shown keys leave no false behind
+			assert.are.equal(1, Usage.HiddenCount(db))
+		end)
+
+		it("filters hidden entries and keeps the order", function()
+			local db = { hidden = { B = true } }
+			local entries = { { key = "A" }, { key = "B" }, { key = "C" } }
+			assert.are.same({ "A", "C" }, Keys(Usage.WithoutHidden(db, entries)))
+			assert.are.equal(3, #entries) -- the input list is not changed
+		end)
+
+		it("unhides everything and reports the count", function()
+			local db = { hidden = { A = true, B = true } }
+			assert.are.equal(2, Usage.UnhideAll(db))
+			assert.are.equal(0, Usage.HiddenCount(db))
+			assert.are.equal(0, Usage.UnhideAll({}))
+		end)
+
+		it("repairs a damaged hidden value", function()
+			local db = { hidden = "oops" }
+			assert.is_false(Usage.IsHidden(db, "A"))
+			assert.are.equal(0, Usage.HiddenCount(db))
+			Usage.SetHidden(db, "A", true)
+			assert.is_true(Usage.IsHidden(db, "A"))
+		end)
+	end)
+
 	describe("SortByUse", function()
 		it("puts the most used first and keeps the input order on ties", function()
 			local charDB = { usage = { B = 3, C = 3, D = 1 } }

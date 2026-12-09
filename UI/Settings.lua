@@ -160,6 +160,11 @@ local function Register()
 			ns.Preview:Release()
 		end
 	end)
+	AddCheckbox("showHidden", L.SETTINGS_SHOW_HIDDEN, L.SETTINGS_SHOW_HIDDEN_TOOLTIP, defaults.showHidden, RefreshPanel)
+	AddButton(L.SETTINGS_UNHIDE_ALL, L.SETTINGS_UNHIDE_ALL_BUTTON, L.SETTINGS_UNHIDE_ALL_TOOLTIP, function()
+		ns.Print(L.UNHIDE_ALL_DONE:format(ns.Usage.UnhideAll(ns.db)))
+		RefreshPanel()
+	end)
 	AddButton(L.SETTINGS_RESET_POSITION, L.SETTINGS_RESET_BUTTON, L.SETTINGS_RESET_POSITION_TOOLTIP, function()
 		ns.Panel:ResetLayout()
 		ns.Print(L.PANEL_RESET_DONE)
@@ -172,6 +177,7 @@ local function Register()
 		L.SETTINGS_WHEEL_CLICK_TOOLTIP,
 		defaults.wheelClickToConfirm
 	)
+	AddCheckbox("mouseoverTarget", L.SETTINGS_MOUSEOVER, L.SETTINGS_MOUSEOVER_TOOLTIP, defaults.mouseoverTarget)
 
 	AddHeader(L.SETTINGS_SECTION_SEQUENCES)
 	AddSlider(

@@ -43,6 +43,9 @@ when a `Camelot/` override exists, it is what Forever runs.
   `DoEmote` was removed in 12.0.0 — never use it. Docs call the return `success`, Blizzard's chat code
   treats it as `restricted`: handle defensively, confirm in game. Docs mark it `HasRestrictions`.
   Omit `targetName` to hit the current target (unit IDs like `"target"` misbehave with NPCs).
+  A player **name** is fine (Blizzard's chat edit box passes the typed `/wave Name` text): shortcuts and wheels
+  aim at the player under the mouse with `Runner:MouseoverPlayer()` (`settings.mouseoverTarget`), read at the
+  key press. Not yet seen in game, nor `Name-Realm` for other realms.
   Use `suppressMoveError` for posture emotes (SIT/STAND/SLEEP/KNEEL).
 - **Free text `/e`**: `C_ChatInfo.SendChatMessage(text, "EMOTE", languageID, target)`. Outside
   instances it **requires a hardware event** → send it **synchronously inside the click/key handler**.
@@ -107,7 +110,7 @@ when a `Camelot/` override exists, it is what Forever runs.
 - Everything `local`; share through `local addonName, ns = ...`. **Zero globals** except
   SavedVariables, slash command entries, binding names and Addon Compartment callbacks (all declared
   in `.luacheckrc`).
-- `PantomimeDB` (account: favorites, wheels, custom emotes, settings, debug) and `PantomimeCharDB`
+- `PantomimeDB` (account: favorites, hidden keys, wheels, custom emotes, settings, debug) and `PantomimeCharDB`
   (per character: recents, usage, profile). `version` + incremental `Migrate`; defaults only fill
   `nil` keys (lists are never merged).
 - Favorites, wheels, recents and bindings store **keys**: the token (`"DANCE"`) for game emotes,
@@ -129,7 +132,7 @@ Locales/   enUS.lua (base) + esES esMX ptBR deDE frFR ruRU (override only when G
 Core/      Init.lua (ns, DB defaults/migrations)  Events.lua (dispatcher + lifecycle, builds the catalog)
            Catalog.lua (pure)  Usage.lua (pure: recents, counts, favorites)  Performer.lua (chat gateway)
            Diagnostics.lua (/panto debug, /panto test)  Commands.lua (slash + Addon Compartment)
-           Wheels.lua (pure: wheel data + slot geometry)  Custom.lua (pure: custom emotes, %t/%n/%f text)
+           Wheels.lua (pure: wheel data + slot geometry)  Custom.lua (pure: custom emotes, %t/%n/%f text, random lines)
            Grid.lua (pure: grid stride, rows, Up/Down moves)  MinimapMath.lua (pure: minimap button angle/offset)
            Sequence.lua (pure: step/chain planning)  Share.lua (pure: JSON export/import, never runs code)
            Runner.lua (key lookup, performs entries, plays chains on C_Timer)

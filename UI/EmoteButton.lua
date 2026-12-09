@@ -202,7 +202,9 @@ end
 local function InitEmote(button, data)
 	local entry = data.entry
 	local isCustom = entry.kind == "custom"
+	-- Dimmed: refused by the game last time, or hidden (shown by search or "show hidden emotes").
 	local restricted = not isCustom and ns.db.debug.restricted and ns.db.debug.restricted[entry.token]
+	restricted = restricted or ns.Usage.IsHidden(ns.db, entry.key)
 	Theme.SetFont(button.Name, "bold", 13)
 	Theme.SetTextColor(button.Name, restricted and COLOR.muted or COLOR.text, restricted and 0.6 or 1)
 	button.Name:ClearAllPoints()
@@ -276,6 +278,9 @@ end
 local function AddCustomLines(entry)
 	local def = entry.def
 	AddColoredLine(L["TOOLTIP_MODE_" .. def.mode:upper()], COLOR.muted)
+	if (entry.lineCount or 0) > 1 then
+		AddColoredLine(L.TOOLTIP_RANDOM_LINES:format(entry.lineCount), COLOR.muted)
+	end
 	local ctx = ns.Runner:TextContext()
 	for index, step in ipairs(def.steps) do
 		local parts = {}
@@ -336,6 +341,9 @@ function EmoteButton.ShowTooltip(button)
 	end
 	if not isCustom and ns.db.debug.restricted and ns.db.debug.restricted[entry.token] then
 		GameTooltip:AddLine(L.FLAG_RESTRICTED, 1, 0.3, 0.3, true)
+	end
+	if ns.Usage.IsHidden(ns.db, entry.key) then
+		AddColoredLine(L.TOOLTIP_HIDDEN, COLOR.muted)
 	end
 	if ns.WheelEditor:IsShown() then
 		local wheelIndex, slot = ns.WheelEditor:GetTarget()

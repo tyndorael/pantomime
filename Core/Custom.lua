@@ -6,8 +6,10 @@
 --   mode "steps":  each click or key press runs the next step; it starts over after resetAfter idle seconds.
 --   mode "chain":  one press runs steps[1] (emote + text), then plays the following steps' EMOTES on a timer.
 --                  Text after a pause is never sent: /e needs a hardware event outside instances.
--- A step is { token = "BOW" | nil, text = "/e line" | nil, altText = "line when there is no target" | nil,
---   delay = seconds before this step (chain only) }.
+-- A step is { token = "BOW" | nil, text = "/e line" | nil, variants = { "other /e line", ... } | nil,
+--   altText = "line when there is no target" | nil, delay = seconds before this step (chain only) }.
+-- With variants, each use sends one line picked at random from text + variants (never the same one twice
+-- in a row); altText stands in for whichever line was picked when it needs a target and there is none.
 -- Text tokens: %t target name, %n your name, %f your first name, %% a percent sign.
 local _, ns = ...
 
@@ -21,6 +23,7 @@ Custom.MAX_STEPS = 10
 Custom.MAX_ITEMS = 200
 Custom.MAX_NAME = 32
 Custom.MAX_TEXT = 255 -- chat message limit, in bytes
+Custom.MAX_LINES = 5 -- /e lines per step: text plus up to 4 random variants
 Custom.MIN_DELAY = 1
 Custom.MAX_DELAY = 10
 Custom.DEFAULT_DELAY = 2
@@ -150,12 +153,47 @@ function Custom.Format(text, ctx)
 	)
 end
 
---- Final /e line for a step, or nil when there is nothing to send.
---- Without a target, a text that uses %t is replaced by altText; with no altText, its %t sentences are dropped.
-function Custom.ResolveText(step, ctx)
+--- The /e lines of a step in order: text first, then its variants. Empty for a step without text.
+function Custom.TextLines(step)
+	local lines = {}
+	if type(step) ~= "table" or type(step.text) ~= "string" or step.text == "" then
+		return lines
+	end
+	lines[1] = step.text
+	if type(step.variants) == "table" then
+		for _, line in ipairs(step.variants) do
+			if type(line) == "string" and line ~= "" then
+				lines[#lines + 1] = line
+			end
+		end
+	end
+	return lines
+end
+
+--- Picks which of `count` lines to send: at random, but never `last` again when there is another choice.
+--- random(n) returns an integer in 1..n (math.random by default; tests pass their own).
+function Custom.PickLine(count, last, random)
+	random = random or math.random
+	if count <= 1 then
+		return 1
+	end
+	if type(last) ~= "number" or last < 1 or last > count then
+		return random(count)
+	end
+	local pick = random(count - 1)
+	if pick >= last then
+		pick = pick + 1
+	end
+	return pick
+end
+
+--- Final /e line for a step, or nil when there is nothing to send. `line` picks one of Custom.TextLines
+--- (default 1, the text itself).
+--- Without a target, a line that uses %t is replaced by altText; with no altText, its %t sentences are dropped.
+function Custom.ResolveText(step, ctx, line)
 	ctx = ctx or {}
 	local hasTarget = type(ctx.target) == "string" and ctx.target ~= ""
-	local text = step and step.text
+	local text = Custom.TextLines(step)[line or 1]
 	if type(text) ~= "string" or text == "" then
 		return nil
 	end
@@ -188,7 +226,27 @@ local function NormalizeStep(raw, opts)
 			step.token = token
 		end
 	end
-	step.text = OptionalText(raw.text, Custom.MAX_TEXT)
+	-- Lines: text first, then the variants; empty ones are dropped and the rest close ranks.
+	local lines = {}
+	local function AddLine(value)
+		local line = OptionalText(value, Custom.MAX_TEXT)
+		if line and #lines < Custom.MAX_LINES then
+			lines[#lines + 1] = line
+		end
+	end
+	AddLine(raw.text)
+	if type(raw.variants) == "table" then
+		for _, value in ipairs(raw.variants) do
+			AddLine(value)
+		end
+	end
+	step.text = lines[1]
+	if #lines > 1 then
+		step.variants = {}
+		for index = 2, #lines do
+			step.variants[index - 1] = lines[index]
+		end
+	end
 	step.altText = OptionalText(raw.altText, Custom.MAX_TEXT)
 	if raw.delay ~= nil then
 		step.delay = Clamp(raw.delay, Custom.MIN_DELAY, Custom.MAX_DELAY, Custom.DEFAULT_DELAY)
@@ -255,9 +313,14 @@ end
 function Custom.Warnings(def)
 	local warnings = {}
 	for index, step in ipairs(def.steps or {}) do
-		if def.mode == Custom.MODE.CHAIN and index > 1 and (step.text or step.altText) then
+		local lines = Custom.TextLines(step)
+		local usesTarget = false
+		for _, line in ipairs(lines) do
+			usesTarget = usesTarget or Custom.UsesTarget(line)
+		end
+		if def.mode == Custom.MODE.CHAIN and index > 1 and (#lines > 0 or step.altText) then
 			warnings[#warnings + 1] = { step = index, code = "TEXT_AFTER_PAUSE" }
-		elseif Custom.UsesTarget(step.text) and not step.altText then
+		elseif usesTarget and not step.altText then
 			warnings[#warnings + 1] = { step = index, code = "NO_ALT_TEXT" }
 		end
 	end
@@ -399,6 +462,7 @@ function Custom.BuildEntry(def, catalog)
 	}
 	local first = def.steps[1]
 	entry.preview = first and (first.text or first.altText) or nil
+	entry.lineCount = #Custom.TextLines(first) -- more than 1: the first step picks a random line
 	if catalog then
 		for _, step in ipairs(def.steps) do
 			local emote = step.token and catalog.byToken[step.token]

@@ -25,6 +25,7 @@ local state = {
 	mode = nil, -- "hold" or "click"
 	size = ns.Wheels.DEFAULT_SIZE,
 	highlighted = nil, -- slot under the cursor
+	aim = nil, -- player under the mouse when the key opened the wheel (Runner:MouseoverPlayer), else nil
 }
 
 local function CreateSlot(parent)
@@ -72,8 +73,12 @@ local function UpdateHighlight()
 	frame.EmoteName:SetText(slot and slot.entry and slot.entry.name or "")
 end
 
+--- Center line: who gets the emote. The aimed player (mint) wins over the current target.
 local function UpdateTarget()
-	if UnitExists("target") then
+	if state.aim then
+		Theme.SetTextColor(frame.Target, COLOR.accent)
+		frame.Target:SetText(state.aim.name)
+	elseif UnitExists("target") then
 		Theme.SetTextColor(frame.Target, COLOR.text)
 		frame.Target:SetText(UnitName("target"))
 	else
@@ -223,6 +228,8 @@ function Wheel:Open(index, mode, atCursor)
 	state.mode = mode
 	state.size = wheelData and wheelData.size or ns.Wheels.DEFAULT_SIZE
 	state.highlighted = nil
+	-- Read before the wheel shows: aiming at a slot moves the mouse off that player.
+	state.aim = atCursor and ns.Runner:MouseoverPlayer() or nil
 
 	local filled = Layout(wheelData)
 	frame.Title:SetText(L.WHEEL_TITLE:format(index))
@@ -254,9 +261,10 @@ end
 function Wheel:PerformHighlighted()
 	local slot = state.highlighted and frame.slots[state.highlighted]
 	local entry = slot and slot.entry
+	local aim = state.aim
 	self:Close()
 	if entry then
-		ns.Runner:Perform(entry, { fromHardwareEvent = true })
+		ns.Runner:Perform(entry, { fromHardwareEvent = true, aim = aim })
 	end
 end
 

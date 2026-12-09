@@ -48,7 +48,8 @@ function Bindings.PerformFavorite(position)
 		ns.Print(L.FAVORITE_EMPTY:format(position))
 		return
 	end
-	ns.Runner:Perform(entry, { fromHardwareEvent = true })
+	-- A key press: the mouse may be on a player, who gets the emote instead of the target.
+	ns.Runner:Perform(entry, { fromHardwareEvent = true, aim = ns.Runner:MouseoverPlayer() })
 end
 
 --- Global entry point for Bindings.xml. `keystate` is "down" or "up" (only runOnUp bindings get "up").
