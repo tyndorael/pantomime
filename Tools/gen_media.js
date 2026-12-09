@@ -1,11 +1,13 @@
 // Generates the theme textures in Media/Textures as uncompressed 32-bit TGA files.
 // Run from the repository root: node Tools/gen_media.js
 // Shapes are white with an alpha mask so the addon tints them with SetVertexColor; only LogoIcon is colored.
+// It also writes docs/logo.png and docs/logo.svg (project page logo, not packaged).
 // Rounded rectangles are drawn for 9-slice rendering: the slice margin equals the corner radius.
 "use strict";
 
 const fs = require("fs");
 const path = require("path");
+const zlib = require("zlib");
 
 const OUT_DIR = path.join(__dirname, "..", "Media", "Textures");
 const SAMPLES = 4; // supersampling per axis
@@ -78,6 +80,10 @@ function scaled(points, factor, cx, cy) {
 	return points.map(([x, y]) => [cx + (x - 12) * factor, cy + (y - 11.5) * factor]);
 }
 
+// The Pantomime mark: a card outline with a star (also drawn as SVG for docs/logo.svg).
+const LOGO_CARD = { rect: [5, 2.5, 19, 21.5], radius: 3.5, width: 2.4 };
+const LOGO_STAR = scaled(STAR, 0.5, 12, 12);
+
 const ICONS = {
 	Star: [shapes.polygon(STAR)],
 	Speaker: [
@@ -99,7 +105,10 @@ const ICONS = {
 			return shapes.polyline([[12, 12], [12 + 8.5 * Math.sin(a), 12 - 8.5 * Math.cos(a)]], 1.6);
 		}),
 	],
-	Logo: [shapes.roundedStroke(5, 2.5, 19, 21.5, 3.5, 2.4), shapes.polygon(scaled(STAR, 0.5, 12, 12))],
+	Logo: [
+		shapes.roundedStroke(...LOGO_CARD.rect, LOGO_CARD.radius, LOGO_CARD.width),
+		shapes.polygon(LOGO_STAR),
+	],
 	// Panel view toggle: four tiles (grid view) and three rows (list view).
 	ViewGrid: [
 		shapes.roundedFill(4, 4, 11, 11, 1.8),
@@ -264,19 +273,99 @@ for (const [name, parts] of Object.entries(ICONS)) {
 	writeMask(name, 32, rasterize(32, iconCoverage(32, parts)));
 }
 
-// Colored logo for the Addon Compartment: mint card on a slate rounded square.
-{
-	const size = 64;
-	const background = rasterize(size, (x, y) => roundedRectDistance(x, y, 0, 0, size, size, 14) <= 0);
+// Colored logo: mint mark on a slate rounded square (corner radius 14/64 of the size).
+const LOGO_SLATE = [0x18, 0x1d, 0x24];
+const LOGO_MINT = [0x5f, 0xe3, 0xc0];
+const LOGO_CORNER = 14 / 64;
+
+/** Returns pixel(x, y) -> [r, g, b, a] for the colored logo at `size` px. */
+function logoPixels(size) {
+	const background = rasterize(size, (x, y) => roundedRectDistance(x, y, 0, 0, size, size, size * LOGO_CORNER) <= 0);
 	const mark = rasterize(size, (x, y) => ICONS.Logo.some((covers) => covers(x * (24 / size), y * (24 / size))));
-	const slate = [0x18, 0x1d, 0x24];
-	const mint = [0x5f, 0xe3, 0xc0];
-	writeTga("LogoIcon", size, (x, y) => {
+	return (x, y) => {
 		const i = y * size + x;
 		const m = mark[i] * background[i];
-		const rgb = slate.map((c, k) => Math.round(c * (1 - m) + mint[k] * m));
+		const rgb = LOGO_SLATE.map((c, k) => Math.round(c * (1 - m) + LOGO_MINT[k] * m));
 		return [...rgb, Math.round(background[i] * 255)];
-	});
+	};
 }
 
+// Addon Compartment icon (also the TOC IconTexture).
+writeTga("LogoIcon", 64, logoPixels(64));
+
 console.log("Textures written to " + OUT_DIR);
+
+// Project page logo (CurseForge, Wago, GitHub): docs/ is not packaged (.pkgmeta ignores it). -----------
+
+const DOCS_DIR = path.join(__dirname, "..", "docs");
+
+function crc32(buffer) {
+	let crc = 0xffffffff;
+	for (const byte of buffer) {
+		crc ^= byte;
+		for (let k = 0; k < 8; k++) {
+			crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1;
+		}
+	}
+	return (crc ^ 0xffffffff) >>> 0;
+}
+
+function pngChunk(type, data) {
+	const length = Buffer.alloc(4);
+	length.writeUInt32BE(data.length);
+	const typeAndData = Buffer.concat([Buffer.from(type, "ascii"), data]);
+	const crc = Buffer.alloc(4);
+	crc.writeUInt32BE(crc32(typeAndData));
+	return Buffer.concat([length, typeAndData, crc]);
+}
+
+/** Writes an 8-bit RGBA PNG (top-left origin). pixel(x, y) returns [r, g, b, a] in 0..255. */
+function writePng(file, size, pixel) {
+	const header = Buffer.alloc(13);
+	header.writeUInt32BE(size, 0);
+	header.writeUInt32BE(size, 4);
+	header[8] = 8; // bit depth
+	header[9] = 6; // RGBA
+	const raw = Buffer.alloc(size * (size * 4 + 1));
+	for (let y = 0; y < size; y++) {
+		const rowStart = y * (size * 4 + 1); // each row starts with filter type 0
+		for (let x = 0; x < size; x++) {
+			const [r, g, b, a] = pixel(x, y);
+			raw.set([r, g, b, a], rowStart + 1 + x * 4);
+		}
+	}
+	const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+	fs.writeFileSync(
+		file,
+		Buffer.concat([
+			signature,
+			pngChunk("IHDR", header),
+			pngChunk("IDAT", zlib.deflateSync(raw, { level: 9 })),
+			pngChunk("IEND", Buffer.alloc(0)),
+		])
+	);
+}
+
+/** Same logo as a scalable SVG, built from the same geometry (24-unit space scaled to `size`). */
+function logoSvg(size) {
+	const s = size / 24;
+	const hex = (rgb) => "#" + rgb.map((c) => c.toString(16).padStart(2, "0")).join("").toUpperCase();
+	const n = (value) => Number(value.toFixed(2));
+	const [x0, y0, x1, y1] = LOGO_CARD.rect;
+	const star = LOGO_STAR.map(([x, y]) => n(x * s) + "," + n(y * s)).join(" ");
+	return [
+		`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`,
+		`  <rect width="${size}" height="${size}" rx="${n(size * LOGO_CORNER)}" fill="${hex(LOGO_SLATE)}"/>`,
+		`  <rect x="${n(x0 * s)}" y="${n(y0 * s)}" width="${n((x1 - x0) * s)}" height="${n((y1 - y0) * s)}"` +
+			` rx="${n(LOGO_CARD.radius * s)}" fill="none" stroke="${hex(LOGO_MINT)}"` +
+			` stroke-width="${n(LOGO_CARD.width * s)}"/>`,
+		`  <polygon points="${star}" fill="${hex(LOGO_MINT)}"/>`,
+		"</svg>",
+		"",
+	].join("\n");
+}
+
+fs.mkdirSync(DOCS_DIR, { recursive: true });
+writePng(path.join(DOCS_DIR, "logo.png"), 512, logoPixels(512));
+fs.writeFileSync(path.join(DOCS_DIR, "logo.svg"), logoSvg(512));
+console.log("Logo written to " + DOCS_DIR);
