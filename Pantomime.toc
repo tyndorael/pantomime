@@ -18,6 +18,7 @@
 ## Version: @project-version@
 ## X-License: MIT
 ## X-Website: https://github.com/tyndorael/pantomime
+## X-Curse-Project-ID: 1862602
 ## SavedVariables: PantomimeDB
 ## SavedVariablesPerCharacter: PantomimeCharDB
 ## IconTexture: Interface\AddOns\Pantomime\Media\Textures\LogoIcon
@@ -26,7 +27,7 @@
 ## AddonCompartmentFuncOnLeave: Pantomime_OnAddonCompartmentLeave
 # Interface 16001 confirmed in game (Forever 1.60.1, build 71139).
 # TODO(verify): the TGA IconTexture renders in the Forever Addon Compartment
-# Release (Phase 5): add "## X-Curse-Project-ID:" and "## X-Wago-ID:" once the projects exist.
+# Release: add "## X-Wago-ID:" once the Wago project exists (CurseForge ID is set above).
 
 Locales\enUS.lua
 Locales\esES.lua

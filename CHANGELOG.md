@@ -5,7 +5,7 @@ All notable changes to this project are documented here. The format follows
 versions follow [SemVer](https://semver.org/): MAJOR for changes that break saved data or remove features,
 MINOR for new features, PATCH for fixes.
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-08
 
 First public release for World of Warcraft: Forever.
 

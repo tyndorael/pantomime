@@ -204,4 +204,5 @@ tests/     busted specs (*_spec.lua); fixtures/forever_tokens.lua = real token l
 - Addon frames closed through `HideUIPanel` stay open in combat (`CheckProtectedFunctionsAllowed`):
   use `onCloseCallback` / direct `:Hide()` for our own frames.
 - Release: push tag `vX.Y.Z` → `BigWigsMods/packager@v2` (CurseForge + Wago). Version comes from
-  `@project-version@` in the TOC.
+  `@project-version@` in the TOC. CurseForge project ID `1862602` (`## X-Curse-Project-ID`, upload needs the
+  `CF_API_KEY` repo secret); Wago ID not set yet. Interface `16???` maps to the packager's `forever` game type.
