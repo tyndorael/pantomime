@@ -341,8 +341,8 @@ L.SETTINGS_SORT_TOOLTIP = "Orden de las pestañas Animados, Voz, Todos y Propios
 L.SETTINGS_SORT_ALPHA = "Nombre"
 L.SETTINGS_SORT_USAGE = "Más usados"
 L.SETTINGS_VIEW = "Vista"
-L.SETTINGS_VIEW_TOOLTIP =
-	"Muestra los emotes como una lista de filas o como una cuadrícula de casillas. El botón de la barra de título también la cambia."
+L.SETTINGS_VIEW_TOOLTIP = "Muestra los emotes como una lista de filas o como una cuadrícula de casillas. "
+	.. "El botón de la barra de título también la cambia."
 L.SETTINGS_VIEW_LIST = "Lista"
 L.SETTINGS_VIEW_GRID = "Cuadrícula"
 L.SETTINGS_SCALE = "Escala"

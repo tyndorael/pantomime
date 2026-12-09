@@ -342,8 +342,8 @@ L.SETTINGS_SORT_TOOLTIP = "Reihenfolge der Reiter Animiert, Stimme, Alle und Eig
 L.SETTINGS_SORT_ALPHA = "Name"
 L.SETTINGS_SORT_USAGE = "Meistbenutzt"
 L.SETTINGS_VIEW = "Ansicht"
-L.SETTINGS_VIEW_TOOLTIP =
-	"Emotes als Liste von Zeilen oder als Raster von Kacheln anzeigen. Der Knopf in der Titelleiste wechselt sie ebenfalls."
+L.SETTINGS_VIEW_TOOLTIP = "Emotes als Liste von Zeilen oder als Raster von Kacheln anzeigen. "
+	.. "Der Knopf in der Titelleiste wechselt sie ebenfalls."
 L.SETTINGS_VIEW_LIST = "Liste"
 L.SETTINGS_VIEW_GRID = "Raster"
 L.SETTINGS_SCALE = "Skalierung"
