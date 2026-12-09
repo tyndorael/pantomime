@@ -20,6 +20,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      # TODO(verify): confirm the packager maps "## Interface: 16001" to the Forever game version on
-      # CurseForge/Wago before the first public release (Phase 5).
+      # The packager maps "## Interface: 16???" to its "forever" game type (alias "camelot").
+      # Uploads need "## X-Curse-Project-ID" / "## X-Wago-ID" in the TOC and the secrets above.
       - uses: BigWigsMods/packager@v2

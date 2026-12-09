@@ -23,7 +23,8 @@ local TEXT_MIN_INTERVAL = 1.0 -- seconds between /e lines
 
 -- Blizzard's chat edit box treats the return of C_ChatInfo.PerformEmote as "restricted" (true = not allowed),
 -- while the API documentation names it "success".
--- TODO(verify): confirm with /panto test (it records the raw return) and flip this if needed.
+-- Confirmed in game (build 71139): it returns false when the emote works, which matches "restricted".
+-- What a true return looks like is not observed yet; /panto test records the raw value.
 ns.PERFORM_EMOTE_RETURNS_RESTRICTED = true
 
 local MAX_ERROR_LENGTH = 200

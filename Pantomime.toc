@@ -3,6 +3,17 @@
 ## Notes: Every emote one or two clicks away: searchable panel, radial wheels, favorite hotkeys, custom roleplay emotes and sequences.
 ## Notes-esES: Todos los emotes a uno o dos clics: panel con búsqueda, ruedas radiales, atajos de favoritos, emotes de rol propios y secuencias.
 ## Notes-esMX: Todos los emotes a uno o dos clics: panel con búsqueda, ruedas radiales, atajos de favoritos, emotes de rol propios y secuencias.
+## Notes-ptBR: Todos os emotes a um ou dois cliques: painel com busca, rodas radiais, atalhos de favoritos, emotes de interpretação próprios e sequências.
+## Notes-deDE: Alle Emotes mit ein oder zwei Klicks: durchsuchbares Fenster, Emote-Räder, Favoriten-Tastenkürzel, eigene Rollenspiel-Emotes und Sequenzen.
+## Notes-frFR: Tous les emotes à un ou deux clics : panneau avec recherche, roues radiales, raccourcis de favoris, emotes de jeu de rôle personnalisés et séquences.
+## Notes-ruRU: Все эмоции в один-два клика: панель с поиском, радиальные колеса, горячие клавиши избранного, свои ролевые эмоции и последовательности.
+## Category: Roleplay
+## Category-esES: Rol
+## Category-esMX: Rol
+## Category-ptBR: Interpretação
+## Category-deDE: Rollenspiel
+## Category-frFR: Jeu de rôle
+## Category-ruRU: Ролевая игра
 ## Author: Tyndorael
 ## Version: @project-version@
 ## X-License: MIT
