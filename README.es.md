@@ -6,11 +6,16 @@ gratis.
 
 [Read in English](README.md)
 
-<!-- Capturas (agregar antes del lanzamiento):
-![Panel](docs/images/panel.png)
-![Rueda de emotes](docs/images/wheel.gif)
-![Editor de emotes propios](docs/images/editor.png)
--->
+<p align="center">
+  <img src="docs/images/panel.png" alt="Panel de emotes en cuadrícula, pestaña Todos" width="360">
+  <img src="docs/images/wheel.png" alt="Rueda radial de emotes" width="280">
+</p>
+<p align="center">
+  <img src="docs/images/editor.png" alt="Editor de emotes propios junto al panel, con vista previa en vivo" width="640">
+</p>
+<p align="center">
+  <img src="docs/images/preview.png" alt="Pestaña Favoritos con la vista previa animada y el tooltip de un emote" width="560">
+</p>
 
 ## Funciones
 

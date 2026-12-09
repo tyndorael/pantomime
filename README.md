@@ -5,11 +5,16 @@ favorite hotkeys, custom roleplay emotes and sequences. Localized, dependency-fr
 
 [Leer en español](README.es.md)
 
-<!-- Screenshots (add before the release):
-![Panel](docs/images/panel.png)
-![Emote wheel](docs/images/wheel.gif)
-![Custom emote editor](docs/images/editor.png)
--->
+<p align="center">
+  <img src="docs/images/panel.png" alt="Emote panel in grid view, All tab" width="360">
+  <img src="docs/images/wheel.png" alt="Radial emote wheel" width="280">
+</p>
+<p align="center">
+  <img src="docs/images/editor.png" alt="Custom emote editor beside the panel, with live preview" width="640">
+</p>
+<p align="center">
+  <img src="docs/images/preview.png" alt="Favorites tab with the animated preview and an emote tooltip" width="560">
+</p>
 
 ## Features
 
