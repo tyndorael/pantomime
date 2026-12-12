@@ -202,9 +202,9 @@ end
 local function InitEmote(button, data)
 	local entry = data.entry
 	local isCustom = entry.kind == "custom"
-	-- Dimmed: refused by the game last time, or hidden (shown by search or "show hidden emotes").
+	-- Dimmed: refused by the game last time, hidden or missing in Forever (shown by search or "show hidden").
 	local restricted = not isCustom and ns.db.debug.restricted and ns.db.debug.restricted[entry.token]
-	restricted = restricted or ns.Usage.IsHidden(ns.db, entry.key)
+	restricted = restricted or ns.Usage.IsHiddenEntry(ns.db, entry)
 	Theme.SetFont(button.Name, "bold", 13)
 	Theme.SetTextColor(button.Name, restricted and COLOR.muted or COLOR.text, restricted and 0.6 or 1)
 	button.Name:ClearAllPoints()
@@ -341,6 +341,9 @@ function EmoteButton.ShowTooltip(button)
 	end
 	if not isCustom and ns.db.debug.restricted and ns.db.debug.restricted[entry.token] then
 		GameTooltip:AddLine(L.FLAG_RESTRICTED, 1, 0.3, 0.3, true)
+	end
+	if not isCustom and ns.Usage.IsUnavailable(entry) then
+		AddColoredLine(L.TOOLTIP_NOT_IN_FOREVER, COLOR.warning, true)
 	end
 	if ns.Usage.IsHidden(ns.db, entry.key) then
 		AddColoredLine(L.TOOLTIP_HIDDEN, COLOR.muted)

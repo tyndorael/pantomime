@@ -113,6 +113,19 @@ describe("Core/Usage.lua", function()
 			assert.are.equal(3, #entries) -- the input list is not changed
 		end)
 
+		it("treats emotes missing from Forever as hidden, apart from the player's own list", function()
+			local db = { hidden = { A = true } }
+			local missing = { key = "QUACK", retailOnly = true }
+			local entries = { { key = "A" }, missing, { key = "C" } }
+			assert.is_true(Usage.IsUnavailable(missing))
+			assert.is_false(Usage.IsUnavailable({ key = "C" }))
+			assert.is_true(Usage.IsHiddenEntry(db, missing))
+			assert.is_false(Usage.IsHidden(db, "QUACK")) -- never written to PantomimeDB.hidden
+			assert.are.same({ "C" }, Keys(Usage.WithoutHidden(db, entries)))
+			assert.are.equal(1, Usage.UnhideAll(db)) -- unhiding cannot bring it back
+			assert.are.same({ "A", "C" }, Keys(Usage.WithoutHidden(db, entries)))
+		end)
+
 		it("unhides everything and reports the count", function()
 			local db = { hidden = { A = true, B = true } }
 			assert.are.equal(2, Usage.UnhideAll(db))

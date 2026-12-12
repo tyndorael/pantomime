@@ -128,7 +128,7 @@ function Diagnostics:CollectInfo()
 		tokensWithoutCommands = catalog and catalog.tokensWithoutCommands or {},
 		uncategorized = uncategorized,
 		withoutData = withoutData, -- tokens Data/EmoteFlags.lua does not know (regenerate it)
-		retailOnly = retailOnly, -- tokens missing from the Forever DB2 tables: check that they work
+		retailOnly = retailOnly, -- tokens missing from the Forever DB2 tables: hidden, the server ignores them
 		flagsBuild = ns.Data.EMOTE_FLAGS_SOURCE and ns.Data.EMOTE_FLAGS_SOURCE.build,
 		api = {
 			PerformEmote = type(C_ChatInfo) == "table" and type(C_ChatInfo.PerformEmote) == "function",

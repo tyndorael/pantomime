@@ -126,9 +126,9 @@ end
 local function InitTile(tile, cell)
 	local entry = cell.entry
 	local isCustom = entry.kind == "custom"
-	-- Dimmed: refused by the game last time, or hidden (shown by search or "show hidden emotes").
+	-- Dimmed: refused by the game last time, hidden or missing in Forever (shown by search or "show hidden").
 	local restricted = not isCustom and ns.db.debug.restricted and ns.db.debug.restricted[entry.token]
-	restricted = restricted or ns.Usage.IsHidden(ns.db, entry.key)
+	restricted = restricted or ns.Usage.IsHiddenEntry(ns.db, entry)
 	tile.data = cell
 
 	tile.Glyph:SetTexture(Theme.TexturePath("Glyph" .. ns.Runner:IconFor(entry)))

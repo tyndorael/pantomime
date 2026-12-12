@@ -109,7 +109,7 @@ describe("Core/Catalog.lua", function()
 		it("sets animated/voice/posture flags from the client lists and extra data", function()
 			local catalog = Catalog.Build(FakeEnv(), {
 				faction = "Alliance",
-				flags = { DANCE = { voice = true, animID = 69 } },
+				flags = { DANCE = { voice = true, animID = 69 }, FORTHEALLIANCE = { voice = true, retail = true } },
 			})
 			assert.is_true(catalog.byToken.WAVE.animated)
 			assert.is_false(catalog.byToken.WAVE.voice)
@@ -118,6 +118,8 @@ describe("Core/Catalog.lua", function()
 			assert.are.equal(69, catalog.byToken.DANCE.animID)
 			assert.is_true(catalog.byToken.SIT.posture)
 			assert.is_false(catalog.byToken.WAVE.posture)
+			assert.is_true(catalog.byToken.FORTHEALLIANCE.retailOnly) -- missing from Forever: hidden in the lists
+			assert.is_false(catalog.byToken.DANCE.retailOnly)
 		end)
 
 		it("assigns categories with OTHER as fallback", function()

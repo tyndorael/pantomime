@@ -158,7 +158,13 @@ tests/     busted specs (*_spec.lua); fixtures/forever_tokens.lua = real token l
 - Generated, never edited by hand. Source: wago.tools DB2 CSVs of product `wowf` (Forever), with Retail
   (`wow`) as fallback for tokens Forever's tables lack (marked `retail = true`, listed by `/panto debug`).
   Tables: `EmotesText` (Name = token, EmoteID) → `Emotes` (AnimID, EmoteSpecProc 0 one-shot / 1 stance,
-  param = stand state / 2 looping) and `EmotesTextSound` (voice). Regenerate:
+  param = stand state / 2 looping) and `EmotesTextSound` (voice).
+- **Confirmed in game:** `retail = true` tokens do nothing in Forever (FORTHEALLIANCE, QUACK, LEAN on an
+  Alliance character, FORTHEHORDE on a Horde one), yet `PerformEmote` returns `false` exactly like a
+  working emote, so no return value can detect them. `ns.Usage.IsUnavailable(entry)` (`entry.retailOnly`)
+  counts them as hidden for the browsing tabs and the dimming, apart from `PantomimeDB.hidden` ("unhide
+  all" does not bring them back).
+  Regenerate:
 
   ```bash
   # B = Forever build, R = Retail build (https://wago.tools/api/builds); CSVs go to ref/db2/<build>/ (ignored)

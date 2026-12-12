@@ -144,11 +144,24 @@ function Usage.UnhideAll(db)
 	return count
 end
 
---- Copy of `entries` without the hidden ones (same order).
+--- Game emotes missing from Forever's own data (Data/EmoteFlags.lua marks them `retail`): the server
+--- ignores them without a word, and PerformEmote still returns false (seen in game for FORTHEALLIANCE,
+--- QUACK and LEAN). They count as hidden for the lists and the dimming, but not for HiddenCount or
+--- UnhideAll: only "show hidden emotes" brings them back, and new data drops the mark once Forever has them.
+function Usage.IsUnavailable(entry)
+	return entry.retailOnly == true
+end
+
+--- Hidden by the player, or unavailable in Forever.
+function Usage.IsHiddenEntry(db, entry)
+	return Usage.IsHidden(db, entry.key) or Usage.IsUnavailable(entry)
+end
+
+--- Copy of `entries` without the hidden or unavailable ones (same order).
 function Usage.WithoutHidden(db, entries)
 	local visible = {}
 	for _, entry in ipairs(entries) do
-		if not Usage.IsHidden(db, entry.key) then
+		if not Usage.IsHiddenEntry(db, entry) then
 			visible[#visible + 1] = entry
 		end
 	end

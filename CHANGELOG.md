@@ -19,6 +19,13 @@ MINOR for new features, PATCH for fixes.
   under the mouse when you press the key, instead of your target. The wheel shows that player's name in
   mint. On by default; turn it off in Options > Wheels.
 
+### Fixed
+
+- Emotes that WoW Forever does not have yet (13 of them, such as /forthealliance, /quack and /lean) no
+  longer look like they work: the game ignored them without a word. They are now hidden from the
+  Animated, Voice and All tabs, and their tooltip explains why. Search and "Show hidden emotes" still
+  list them, dimmed.
+
 ## [1.0.2] - 2026-12-09
 
 ### Fixed
