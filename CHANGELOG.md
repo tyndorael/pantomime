@@ -7,6 +7,8 @@ MINOR for new features, PATCH for fixes.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
 ### Added
 
 - Hide emotes you never use: right-click > "Hide from the lists" keeps them out of the Animated, Voice and
@@ -113,7 +115,8 @@ First public release for World of Warcraft: Forever.
 - `/panto debug` prints and saves client, catalog and emote data details (useful for bug reports), and
   `/panto test` checks the game's emote rules in your client.
 
-[Unreleased]: https://github.com/tyndorael/pantomime/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/tyndorael/pantomime/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/tyndorael/pantomime/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/tyndorael/pantomime/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/tyndorael/pantomime/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/tyndorael/pantomime/releases/tag/v1.0.0
