@@ -53,6 +53,8 @@ read_globals = {
 	"C_Timer",
 	"IsInInstance",
 	"InCombatLockdown",
+	"C_RestrictedActions", -- IsAddOnRestrictionActive (RestrictedActionsDocumentation.lua)
+	"Enum", -- Enum.AddOnRestrictionType (RestrictedActionsConstantsDocumentation.lua)
 	"issecretvalue",
 	"IsShiftKeyDown",
 	-- Units

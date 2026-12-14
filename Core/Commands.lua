@@ -12,6 +12,7 @@ local function PrintHelp()
 	ns.Print(L.SLASH_HELP_WHEELMODE)
 	ns.Print(L.SLASH_HELP_CHATBUTTON)
 	ns.Print(L.SLASH_HELP_PREVIEW)
+	ns.Print(L.SLASH_HELP_BAR)
 	ns.Print(L.SLASH_HELP_BUTTON)
 	ns.Print(L.SLASH_HELP_MINIMAP)
 	ns.Print(L.SLASH_HELP_CONFIG)
@@ -49,6 +50,9 @@ local SUBCOMMANDS = {
 		settings.chatButton = not settings.chatButton
 		ns.ChatButton:Update()
 		ns.Print(settings.chatButton and L.CHAT_BUTTON_SHOWN or L.CHAT_BUTTON_HIDDEN)
+	end,
+	bar = function()
+		ns.EmoteBar:Toggle()
 	end,
 	button = function()
 		local settings = ns.db.settings

@@ -446,3 +446,36 @@ L.SETTINGS_RESET_DATA_CONFIRM_TITLE = "Стереть все данные Pantom
 L.SETTINGS_RESET_DATA_CONFIRM = "Да, стереть все"
 L.SETTINGS_RESET_DATA_DONE = "Все данные сброшены к значениям по умолчанию."
 L.SETTINGS_CANCEL = "Отмена"
+
+-- Полоса эмоций (UI/EmoteBar.lua); "панель эмоций" is already the main window
+L.BAR_TITLE = "Полоса эмоций"
+L.BAR_MENU_LAYOUT = "Расположение"
+L.BAR_LAYOUT_N = "%d × %d"
+L.BAR_MENU_SLOTS = "Ячейки: %d"
+L.BAR_MENU_LOCK = "Закрепить"
+L.BAR_MENU_FOLD = "Свернуть"
+L.BAR_MENU_UNFOLD = "Развернуть"
+L.BAR_MENU_OPEN_PANEL = "Открыть Pantomime"
+L.BAR_MENU_HIDE = "Скрыть полосу"
+L.BAR_SHOWN = "Полоса эмоций показана. На ней ваше избранное по порядку."
+L.BAR_HIDDEN =
+	"Полоса эмоций скрыта. Введите /panto bar, чтобы показать её снова."
+L.BAR_FULL =
+	"Полоса эмоций показывает первые %d избранных. Меняйте порядок во вкладке «Избранное», чтобы выбрать какие."
+L.BAR_FREE_SLOT = "Свободная ячейка"
+L.BAR_FREE_SLOT_TEXT =
+	"Полоса показывает избранное по порядку. Добавьте ещё эмоции в избранное, чтобы заполнить её."
+L.BAR_FREE_SLOT_CLICK = "Щелчок: открыть вкладку «Избранное»"
+L.BAR_RIGHT_CLICK = "Правый щелчок: настройки полосы"
+L.BAR_FOLD_HINT = "Щелчок: свернуть полосу"
+L.BAR_UNFOLD_HINT = "Щелчок: развернуть полосу"
+L.BINDING_TOGGLE_BAR = "Показать или скрыть полосу эмоций"
+L.SLASH_HELP_BAR = "/panto bar - показать или скрыть полосу эмоций"
+L.MENU_EMOTE_BAR = "Полоса эмоций"
+L.SETTINGS_EMOTE_BAR = "Полоса эмоций"
+L.SETTINGS_EMOTE_BAR_TOOLTIP = "Избранные эмоции в виде кнопок, которые всегда на экране, как панель команд. "
+	.. "Правый щелчок по ней меняет расположение, закрепляет или сворачивает её."
+
+-- Performer: клиент проигнорировал эмоцию от аддона (ограничения аддонов)
+L.EMOTE_BLOCKED = "WoW не разрешает аддонам выполнять эмоции здесь (PvP-матчи и некоторые подземелья). "
+	.. "Введите её в чат: %s"

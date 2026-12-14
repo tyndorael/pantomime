@@ -6,6 +6,9 @@
 	<Binding name="PANTOMIME_TOGGLE_CURSOR" category="BINDING_HEADER_PANTOMIME">
 		Pantomime_OnBinding("TOGGLE_CURSOR")
 	</Binding>
+	<Binding name="PANTOMIME_TOGGLE_BAR" category="BINDING_HEADER_PANTOMIME">
+		Pantomime_OnBinding("TOGGLE_BAR")
+	</Binding>
 	<Binding name="PANTOMIME_WHEEL1" runOnUp="true" category="BINDING_HEADER_PANTOMIME">
 		Pantomime_OnBinding("WHEEL", 1, keystate)
 	</Binding>

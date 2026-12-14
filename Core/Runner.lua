@@ -181,6 +181,9 @@ local function PerformToken(token, entry, aim)
 	if result == Result.RESTRICTED then
 		local emote = ns.catalog and ns.catalog.byToken[token]
 		ns.Print(L.EMOTE_RESTRICTED:format(emote and emote.name or token))
+	elseif result == Result.BLOCKED then
+		local emote = ns.catalog and ns.catalog.byToken[token]
+		ns.Performer:WarnBlocked(emote and emote.command)
 	elseif result == Result.ERROR then
 		ns.Print(L.CUSTOM_STEP_FAILED:format(entry.name))
 	end
@@ -210,7 +213,7 @@ local function RunAction(entry, action, fromHardwareEvent, aim)
 	if action.token then
 		local ok, result = PerformToken(action.token, entry, aim)
 		anyOk = anyOk or ok
-		if result == Result.RESTRICTED or result == Result.ERROR then
+		if result == Result.RESTRICTED or result == Result.BLOCKED or result == Result.ERROR then
 			return anyOk, true
 		end
 	end

@@ -134,6 +134,7 @@ Core/      Init.lua (ns, DB defaults/migrations)  Events.lua (dispatcher + lifec
            Diagnostics.lua (/panto debug, /panto test)  Commands.lua (slash + Addon Compartment)
            Wheels.lua (pure: wheel data + slot geometry)  Custom.lua (pure: custom emotes, %t/%n/%f text, random lines)
            Grid.lua (pure: grid stride, rows, Up/Down moves)  MinimapMath.lua (pure: minimap button angle/offset)
+           BarLayout.lua (pure: emote bar slots, rows/columns, frame size, short keycaps)
            Sequence.lua (pure: step/chain planning)  Share.lua (pure: JSON export/import, never runs code)
            Runner.lua (key lookup, performs entries, plays chains on C_Timer)
 UI/        Theme.lua (palette, fonts, shapes; loads first)  Panel.lua  EmoteButton.lua (rows)
@@ -142,6 +143,8 @@ UI/        Theme.lua (palette, fonts, shapes; loads first)  Panel.lua  EmoteButt
            Wheel.lua (radial)  WheelEditor.lua + Editor.lua (drawers beside the panel, one at a time)
            ShareDialog.lua (export/import)  SequenceToast.lua (playing chain; ESC stops)  ChatButton.lua
            FloatingButton.lua (optional, draggable)  MinimapButton.lua (LibDBIcon when loaded, else own button)
+           EmoteBar.lua (optional on-screen bar: slot N = favorites[N] = favorite shortcut N; layout in
+           PantomimeDB.bar; refreshes on PANTOMIME_FAVORITES_CHANGED, which Panel fires on every favorite change)
            Settings.lua (Options > AddOns, proxy settings)
            Preview.lua (animated model card on row hover, Phase 4 spike)  TestPanel.lua
 Media/     Textures/*.tga (generated)  Fonts/*.ttf + OFL licenses
@@ -193,6 +196,11 @@ tests/     busted specs (*_spec.lua); fixtures/forever_tokens.lua = real token l
   `ns.PERFORM_EMOTE_RETURNS_RESTRICTED`. **Confirmed in game (build 71139, open world, out of combat):
   it returns `false` when the emote works**, so `false` is not a failure. What `true` looks like is not
   observed yet; restricted tokens stay recorded/dimmed, **not hidden**.
+- **Seen in game (build 71346, battleground):** `PerformEmote` from an addon click returned `nil` (documented
+  non-nilable) and did nothing: the Midnight addon restrictions (`C_RestrictedActions`, likely
+  `Enum.AddOnRestrictionType.PvPMatch`) block it. Performer returns `Result.BLOCKED`, warns once per loading
+  screen (type it in chat instead) and stores `debug.lastBlocked` with the active restriction types; check it
+  to confirm which one. Typed chat commands should still work there (Blizzard's untainted edit box): not verified.
 - **Confirmed:** `PerformEmote` works from a 1 s `C_Timer` out of combat (no hardware event needed there).
   Still open: `/e` text from a timer, and both kinds in combat and in instances. So animation chains
   (Phase 3) send text only with step 1 (inside the press) and stop at the first refused emote.

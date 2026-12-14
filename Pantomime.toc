@@ -50,6 +50,7 @@ Core\Catalog.lua
 Core\Usage.lua
 Core\Wheels.lua
 Core\Grid.lua
+Core\BarLayout.lua
 Core\MinimapMath.lua
 Core\Custom.lua
 Core\Sequence.lua
@@ -73,6 +74,7 @@ UI\ShareDialog.lua
 UI\SequenceToast.lua
 UI\ChatButton.lua
 UI\FloatingButton.lua
+UI\EmoteBar.lua
 UI\MinimapButton.lua
 UI\Settings.lua
 UI\TestPanel.lua

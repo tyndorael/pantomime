@@ -7,6 +7,14 @@ MINOR for new features, PATCH for fixes.
 
 ## [Unreleased]
 
+### Added
+
+- Emote bar: your favorites as buttons that stay on screen, like an action bar. Turn it on in Options,
+  with `/panto bar`, from the minimap button menu or with a key binding. Right-click it to pick the layout
+  (12 × 1, 6 × 2, 4 × 3...), the number of slots (6 to 12), lock it, fold it into a small tab or hide it.
+  Slot N is favorite N, so it shows that favorite's shortcut key and follows the order of the Favorites tab.
+  A new favorite that does not fit makes the bar grow to the next slot count (up to 12).
+
 ## [1.1.0] - 2026-12-11
 
 ### Added

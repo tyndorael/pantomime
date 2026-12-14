@@ -16,6 +16,7 @@ end
 SetGlobal("BINDING_HEADER_PANTOMIME", L.ADDON_TITLE)
 SetGlobal("BINDING_NAME_PANTOMIME_TOGGLE", L.BINDING_TOGGLE)
 SetGlobal("BINDING_NAME_PANTOMIME_TOGGLE_CURSOR", L.BINDING_TOGGLE_CURSOR)
+SetGlobal("BINDING_NAME_PANTOMIME_TOGGLE_BAR", L.BINDING_TOGGLE_BAR)
 for index = 1, ns.Wheels.COUNT do
 	SetGlobal("BINDING_NAME_PANTOMIME_WHEEL" .. index, L.BINDING_WHEEL:format(index))
 end
@@ -61,6 +62,8 @@ function Pantomime_OnBinding(action, index, keystate)
 		ns.Panel:Toggle()
 	elseif action == "TOGGLE_CURSOR" then
 		ns.Panel:Toggle({ atCursor = true })
+	elseif action == "TOGGLE_BAR" then
+		ns.EmoteBar:Toggle()
 	elseif action == "WHEEL" then
 		if keystate == "up" then
 			ns.Wheel:OnKeyUp(index)

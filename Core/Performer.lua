@@ -15,6 +15,7 @@ local Result = {
 	NEEDS_HARDWARE = "needs_hardware",
 	INVALID = "invalid",
 	ERROR = "error",
+	BLOCKED = "blocked", -- the client ignored the call (addon restrictions: PvP match, encounter...)
 }
 Performer.Result = Result
 
@@ -32,10 +33,46 @@ local MAX_ERROR_LENGTH = 200
 local lastEmoteAt = -math.huge
 local lastTextAt = -math.huge
 local warnedNeedsHardware = false
+local warnedBlocked = false -- once per loading screen (PLAYER_ENTERING_WORLD)
 
 local function IsInInstanceNow()
 	local inInstance = IsInInstance()
 	return inInstance == true
+end
+
+-- Midnight addon restrictions (Enum.AddOnRestrictionType, RestrictedActionsConstantsDocumentation.lua).
+local RESTRICTION_TYPES = { "Combat", "Encounter", "ChallengeMode", "PvPMatch", "Map", "Chat" }
+
+--- Names of the addon restriction types active right now, or nil when the client lacks the API.
+local function ActiveRestrictions()
+	local api = C_RestrictedActions
+	local types = Enum and Enum.AddOnRestrictionType
+	if not api or not api.IsAddOnRestrictionActive or not types then
+		return nil
+	end
+	local active = {}
+	for _, name in ipairs(RESTRICTION_TYPES) do
+		local value = types[name]
+		if value ~= nil then
+			local ok, isActive = pcall(api.IsAddOnRestrictionActive, value)
+			if ok and isActive then
+				active[#active + 1] = name
+			end
+		end
+	end
+	return active
+end
+
+--- Where and why the client last ignored an addon call, for the next SavedVariables (debug.lastBlocked).
+local function RecordBlocked(what)
+	local _, instanceType = IsInInstance()
+	ns.db.debug.lastBlocked = {
+		what = what,
+		date = date("%Y-%m-%d %H:%M:%S"),
+		instance = instanceType,
+		combat = InCombatLockdown(),
+		restrictions = ActiveRestrictions(),
+	}
 end
 
 local function RecordError(key, err)
@@ -111,6 +148,12 @@ function Performer:Emote(token, opts)
 	end
 
 	ns.db.debug.lastPerformReturn = tostring(ret)
+	-- Seen in game (build 71346, battleground): the documented non-nilable bool comes back nil and nothing
+	-- happens. A blocked call depends on the situation, so the token is not marked as restricted.
+	if ret == nil then
+		RecordBlocked(token)
+		return Result.BLOCKED, ret
+	end
 	if InterpretReturn(ret) then
 		SetRestricted(token, true)
 		return Result.RESTRICTED, ret
@@ -129,10 +172,22 @@ function Performer:EmoteWithFeedback(entry, opts)
 	local result, raw = self:Emote(entry.token, opts)
 	if result == Result.RESTRICTED then
 		ns.Print(L.EMOTE_RESTRICTED:format(entry.name))
+	elseif result == Result.BLOCKED then
+		self:WarnBlocked(entry.command)
 	elseif result == Result.ERROR then
 		ns.Print(L.EMOTE_FAILED:format(entry.name))
 	end
 	return result, raw
+end
+
+--- Tells the player, once per loading screen, that WoW blocks addon emotes here and how to do it by hand:
+--- typed in chat, the emote runs from Blizzard's own code, which the restriction does not stop.
+function Performer:WarnBlocked(command)
+	if warnedBlocked then
+		return
+	end
+	warnedBlocked = true
+	ns.Print(L.EMOTE_BLOCKED:format(command or "/wave"))
 end
 
 --- Sends one /e line. Outside instances the client requires a hardware event, so callers must pass
@@ -166,3 +221,17 @@ function Performer:Text(text, opts)
 	end
 	return Result.OK
 end
+
+-- A new zone or instance may lift or bring restrictions: warn again there.
+ns.Events:On("PLAYER_ENTERING_WORLD", function()
+	warnedBlocked = false
+end)
+
+-- The client reports calls of ours that it blocked (payload: addon name, function name).
+local function OnActionBlocked(addon, functionName)
+	if addon == ns.addonName then
+		RecordBlocked(tostring(functionName))
+	end
+end
+ns.Events:On("ADDON_ACTION_BLOCKED", OnActionBlocked)
+ns.Events:On("ADDON_ACTION_FORBIDDEN", OnActionBlocked)

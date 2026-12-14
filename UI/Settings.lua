@@ -108,6 +108,8 @@ local function ResetAllData()
 	ns.FloatingButton:ResetPosition()
 	ns.MinimapButton:Update()
 	ns.MinimapButton:ResetPosition()
+	ns.EmoteBar:Update()
+	ns.EmoteBar:ResetPosition()
 	RefreshPanel()
 end
 
@@ -164,6 +166,7 @@ local function Register()
 	AddButton(L.SETTINGS_UNHIDE_ALL, L.SETTINGS_UNHIDE_ALL_BUTTON, L.SETTINGS_UNHIDE_ALL_TOOLTIP, function()
 		ns.Print(L.UNHIDE_ALL_DONE:format(ns.Usage.UnhideAll(ns.db)))
 		RefreshPanel()
+		ns.Events:Fire("PANTOMIME_FAVORITES_CHANGED") -- the emote bar dims hidden favorites
 	end)
 	AddButton(L.SETTINGS_RESET_POSITION, L.SETTINGS_RESET_BUTTON, L.SETTINGS_RESET_POSITION_TOOLTIP, function()
 		ns.Panel:ResetLayout()
@@ -192,6 +195,9 @@ local function Register()
 	)
 
 	AddHeader(L.SETTINGS_SECTION_BUTTONS)
+	AddCheckbox("emoteBar", L.SETTINGS_EMOTE_BAR, L.SETTINGS_EMOTE_BAR_TOOLTIP, defaults.emoteBar, function()
+		ns.EmoteBar:Update()
+	end)
 	AddCheckbox(
 		"minimapButton",
 		L.SETTINGS_MINIMAP_BUTTON,

@@ -30,8 +30,11 @@ ns.DB_DEFAULTS = {
 		chainDelay = 2, -- seconds between the steps of a new animation sequence (editor default)
 		showHidden = false, -- show hidden emotes (dimmed) in the Animated, Voice and All tabs
 		mouseoverTarget = true, -- shortcuts and wheels aim at the player under the mouse (Runner:MouseoverPlayer)
+		emoteBar = false, -- on-screen bar of the favorites (UI/EmoteBar.lua)
 	},
 	floating = {}, -- point = { point, relativePoint, x, y } of the floating button, once moved
+	-- Emote bar layout (Core/BarLayout.lua): columns per row, slots shown, locked, folded; point once moved.
+	bar = { columns = 12, slots = 10, locked = false, folded = false },
 	minimap = {}, -- LibDBIcon-style db of the minimap button: minimapPos (degrees), hide (UI/MinimapButton.lua)
 	panel = {
 		-- point = { point, relativePoint, x, y }, width, height (filled when the player moves/resizes)

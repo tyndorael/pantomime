@@ -262,6 +262,12 @@ end
 
 -- Context menu -----------------------------------------------------------------------------------------
 
+--- The favorites (their order, or whether one is hidden) changed: the list and the emote bar show them.
+local function FavoritesChanged()
+	Panel:Refresh(true)
+	ns.Events:Fire("PANTOMIME_FAVORITES_CHANGED")
+end
+
 --- "Favorite shortcut" submenu: favorite shortcut N performs favorites[N], so assigning = moving there.
 local function AddShortcutMenu(root, entry)
 	local Usage = ns.Usage
@@ -275,7 +281,7 @@ local function AddShortcutMenu(root, entry)
 			return Usage.GetFavoritePosition(ns.db, entry.key) == position
 		end, function()
 			Usage.SetFavoritePosition(ns.db, entry.key, position)
-			Panel:Refresh(true)
+			FavoritesChanged()
 		end)
 	end
 end
@@ -361,17 +367,17 @@ local function OpenContextMenu(owner, entry)
 		local isFavorite = ns.Usage.IsFavorite(ns.db, key)
 		root:CreateButton(isFavorite and L.MENU_REMOVE_FAVORITE or L.MENU_ADD_FAVORITE, function()
 			ns.Usage.SetFavorite(ns.db, key, not isFavorite)
-			Panel:Refresh(true)
+			FavoritesChanged()
 		end)
 		if isFavorite and state.tab == "FAVORITES" and state.query == "" then
 			root:CreateButton(L.MENU_MOVE_UP, function()
 				if ns.Usage.MoveFavorite(ns.db, key, -1) then
-					Panel:Refresh(true)
+					FavoritesChanged()
 				end
 			end)
 			root:CreateButton(L.MENU_MOVE_DOWN, function()
 				if ns.Usage.MoveFavorite(ns.db, key, 1) then
-					Panel:Refresh(true)
+					FavoritesChanged()
 				end
 			end)
 		end
@@ -391,7 +397,7 @@ local function OpenContextMenu(owner, entry)
 				if not isHidden then
 					ns.Print(L.HIDDEN_DONE:format(entry.name))
 				end
-				Panel:Refresh(true)
+				FavoritesChanged()
 			end)
 		end
 	end)
@@ -927,7 +933,11 @@ end
 
 --- Moves favorite `key` next to `targetKey` and keeps it selected. Favorite shortcut N follows the order.
 function Panel:DropFavorite(key, targetKey, after)
-	if not ns.Usage.MoveFavoriteTo(ns.db, key, targetKey, after) or not self:IsShown() then
+	if not ns.Usage.MoveFavoriteTo(ns.db, key, targetKey, after) then
+		return
+	end
+	ns.Events:Fire("PANTOMIME_FAVORITES_CHANGED")
+	if not self:IsShown() then
 		return
 	end
 	self:Refresh(true)
