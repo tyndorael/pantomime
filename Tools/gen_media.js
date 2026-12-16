@@ -124,6 +124,11 @@ const ICONS = {
 		shapes.polyline([[10.5, 12], [20, 12]], 2.2),
 		shapes.polyline([[10.5, 17.25], [20, 17.25]], 2.2),
 	],
+	// Strip with three slots: the on-screen emote bar.
+	Bar: [
+		shapes.roundedStroke(2, 6, 22, 18, 3, 2),
+		...[7, 12, 17].map((x) => shapes.roundedFill(x - 1.6, 10, x + 1.6, 14, 0.8)),
+	],
 	Plus: [shapes.polyline([[12, 4.5], [12, 19.5]], 2.6), shapes.polyline([[4.5, 12], [19.5, 12]], 2.6)],
 	Check: [shapes.polyline([[5, 12.5], [10, 17.5], [19, 6.5]], 2.8)],
 	// Three dots on a line: a sequence of steps.

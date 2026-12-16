@@ -532,6 +532,16 @@ local function CreateTitleBar(f)
 	end)
 	f.WheelsButton = wheels
 
+	-- Shows or hides the emote bar. The icon stays mint while the bar is on.
+	local bar = CreateTitleButton(f, "Bar", 16, L.BAR_TITLE, L.BINDING_TOGGLE_BAR, function()
+		ns.EmoteBar:SetEnabled(not ns.EmoteBar:IsEnabled()) -- no chat line: the icon shows the state
+	end)
+	bar:SetPoint("RIGHT", wheels, "LEFT", -6, 0)
+	bar:HookScript("OnLeave", function()
+		Panel:UpdateBarButton()
+	end)
+	f.BarButton = bar
+
 	local share = CreateTitleButton(f, "Share", 15, L.SHARE_BUTTON_TITLE, L.SHARE_BUTTON_TOOLTIP, function(self)
 		MenuUtil.CreateContextMenu(self, function(_, root)
 			root:CreateButton(L.SHARE_EXPORT_TITLE, function()
@@ -542,7 +552,7 @@ local function CreateTitleBar(f)
 			end)
 		end)
 	end)
-	share:SetPoint("RIGHT", wheels, "LEFT", -6, 0)
+	share:SetPoint("RIGHT", bar, "LEFT", -6, 0)
 
 	local new = CreateTitleButton(f, "Plus", 14, L.EDITOR_TITLE_NEW, L.NEW_CUSTOM_TOOLTIP, function()
 		ns.Editor:Open()
@@ -805,6 +815,7 @@ local function GetFrame()
 		state.tab = TAB_INDEX[ns.db.settings.lastTab] and ns.db.settings.lastTab or "FAVORITES"
 		UpdateTabs()
 		UpdateViewVisuals()
+		Panel:UpdateBarButton()
 	end
 	return frame
 end
@@ -1015,6 +1026,13 @@ end
 function Panel:UpdateWheelsButton()
 	if frame then
 		Theme.SetColor(frame.WheelsButton.Icon, ns.WheelEditor:IsShown() and COLOR.accent or COLOR.muted)
+	end
+end
+
+--- Paints the title bar emote bar button mint while the bar is on (EmoteBar:Update calls it on every change).
+function Panel:UpdateBarButton()
+	if frame then
+		Theme.SetColor(frame.BarButton.Icon, ns.EmoteBar:IsEnabled() and COLOR.accent or COLOR.muted)
 	end
 end
 

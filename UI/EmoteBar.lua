@@ -461,6 +461,7 @@ function EmoteBar:Update()
 		frame:SetShown(enabled)
 		self:Refresh()
 	end
+	ns.Panel:UpdateBarButton()
 end
 
 function EmoteBar:IsEnabled()
