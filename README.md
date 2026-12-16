@@ -26,6 +26,7 @@ favorite hotkeys, custom roleplay emotes and sequences. Localized, dependency-fr
   animated, voice and sequence emotes (always an icon, never color alone). Hide the emotes you never use
   from the lists (right-click); search still finds them.
 - **List or grid**: rows with commands and aliases, or a grid of tiles that fits more emotes on screen.
+  Every emote has its own icon.
 - **Full keyboard control**: arrows to move, Enter to perform, 1-9 for the numbered rows, Shift+Enter or
   Shift+click to keep the panel open, ESC to close.
 - **Target aware**: the header shows your target, and emotes are aimed at it. Favorite hotkeys and wheels
@@ -34,6 +35,8 @@ favorite hotkeys, custom roleplay emotes and sequences. Localized, dependency-fr
   to click to confirm.
 - **Favorite hotkeys**: bind keys to your first 10 favorites (Options > Keybindings > Pantomime). Drag
   favorites to reorder them.
+- **Emote bar** (optional): your favorites as buttons that stay on screen, like an action bar. Pick its
+  layout and number of slots, move it, lock it or fold it into a small tab.
 - **Custom emotes**: a game emote and/or an `/e` line with `%t` (target), `%n` (your name) and `%f`
   (first name), with a separate line for when you have no target. Give it up to 5 lines and each use
   picks one at random. Pick your own icon and category.
@@ -64,6 +67,11 @@ WoW only lets addons send chat text right after a click or a key press (a "hardw
 like `/wave` can be played by a sequence after a pause, but custom `/e` text can only be sent by the step
 you press. The editor warns you in amber when a line of text would not be sent.
 
+### Why do emotes not work in battlegrounds?
+
+WoW blocks the emotes of addons in PvP matches and may do it in other instances. Pantomime tells you in
+chat when that happens and suggests typing the command yourself, e.g. `/wave`.
+
 ## Commands
 
 | Command | What it does |
@@ -77,6 +85,7 @@ you press. The editor warns you in amber when a line of text would not be sent.
 | `/panto export` / `/panto import` | Share custom emotes, favorites and wheels |
 | `/panto stop` | Stop a playing sequence |
 | `/panto preview` | Turn the animated preview on or off |
+| `/panto bar` | Show or hide the emote bar |
 | `/panto chatbutton` / `/panto button` | Show or hide the chat button / floating button |
 | `/panto minimap` | Show or hide the minimap button |
 | `/panto config` | Open the options |

@@ -28,7 +28,7 @@ gratis.
   animados, con voz y las secuencias llevan un ícono (nunca solo un color). Oculta de las listas los emotes
   que nunca usas (clic derecho); la búsqueda los sigue encontrando.
 - **Lista o cuadrícula**: filas con comandos y alias, o una cuadrícula de casillas que muestra más emotes a la
-  vez.
+  vez. Cada emote tiene su propio ícono.
 - **Control total con teclado**: flechas para moverte, Enter para ejecutar, 1-9 para las filas
   numeradas, Shift+Enter o Shift+clic para no cerrar el panel, ESC para cerrarlo.
 - **Usa tu objetivo**: el encabezado muestra tu objetivo y los emotes van dirigidos a él. Los atajos de
@@ -37,6 +37,9 @@ gratis.
   cámbialas a clic para confirmar.
 - **Atajos de favoritos**: asigna teclas a tus 10 primeros favoritos (Opciones > Asignación de teclas >
   Pantomime). Arrastra los favoritos para cambiar su orden.
+- **Barra de emotes** (opcional): tus favoritos como botones que se quedan en pantalla, igual que una barra
+  de acción. Elige su disposición y el número de casillas, muévela, bloquéala o pliégala en una pestaña
+  pequeña.
 - **Emotes propios**: un emote del juego y/o una línea `/e` con `%t` (objetivo), `%n` (tu nombre) y `%f`
   (nombre de pila), con otra línea para cuando no tienes objetivo. Dale hasta 5 líneas y cada uso elige
   una al azar. Elige su ícono y su categoría.
@@ -69,6 +72,11 @@ hardware"). Una secuencia puede reproducir emotes del juego como `/wave` tras un
 `/e` propio solo lo puede enviar el paso que tú pulsas. El editor te avisa en ámbar cuando una línea de
 texto no se enviaría.
 
+### ¿Por qué los emotes no funcionan en los campos de batalla?
+
+WoW bloquea los emotes de los addons en las partidas JcJ y puede hacerlo en otras instancias. Pantomime te
+avisa en el chat cuando pasa y te sugiere escribir tú el comando, p. ej. `/wave`.
+
 ## Comandos
 
 | Comando | Qué hace |
@@ -82,6 +90,7 @@ texto no se enviaría.
 | `/panto export` / `/panto import` | Compartir emotes propios, favoritos y ruedas |
 | `/panto stop` | Detener una secuencia en curso |
 | `/panto preview` | Activar o desactivar la vista previa animada |
+| `/panto bar` | Mostrar u ocultar la barra de emotes |
 | `/panto chatbutton` / `/panto button` | Mostrar u ocultar el botón del chat / el botón flotante |
 | `/panto minimap` | Mostrar u ocultar el botón del minimapa |
 | `/panto config` | Abrir las opciones |

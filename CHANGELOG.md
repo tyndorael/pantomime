@@ -7,6 +7,8 @@ MINOR for new features, PATCH for fixes.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-15
+
 ### Added
 
 - Emote bar: your favorites as buttons that stay on screen, like an action bar. Turn it on with the new
@@ -20,6 +22,11 @@ MINOR for new features, PATCH for fixes.
 
 - Every emote has its own icon. Emotes of the same kind used to share one (/wave and /bow both showed a
   hand), so they looked the same in the grid, on the wheels and on the emote bar.
+
+### Fixed
+
+- Where WoW blocks the emotes of addons (battlegrounds and maybe other instances), Pantomime no longer fails
+  without a word: a chat line, once per loading screen, says so and suggests typing the command instead.
 
 ## [1.1.0] - 2026-12-11
 
