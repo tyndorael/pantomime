@@ -150,6 +150,7 @@ UI/        Theme.lua (palette, fonts, shapes; loads first)  Panel.lua  EmoteButt
 Media/     Textures/*.tga (generated)  Fonts/*.ttf + OFL licenses
 Data/      Categories.lua  EmoteFlags.lua (generated)  Icons.lua (glyph per token/category) — enrichment only
 Tools/     gen_emote_flags.lua (DB2 CSV -> Data/EmoteFlags.lua), gen_media.js (theme textures + glyphs),
+           emote_glyphs.js (one drawing per emote token, used by gen_media.js),
            syntax_check.lua
 tests/     busted specs (*_spec.lua); fixtures/forever_tokens.lua = real token list of the forever build;
            locale_spec checks every L.KEY exists in enUS and every locale translates all keys with the
@@ -174,8 +175,11 @@ tests/     busted specs (*_spec.lua); fixtures/forever_tokens.lua = real token l
   curl -o ref/db2/$B/EmotesText.csv "https://wago.tools/db2/EmotesText/csv?build=$B"   # + Emotes, EmotesTextSound
   luajit Tools/gen_emote_flags.lua ref/db2/$B $B ref/db2/$R $R
   ```
-- Glyphs (`Data/Icons.lua`): each glyph is `Media/Textures/Glyph<Name>.tga` with a locale key
-  `ICON_<NAME>`; custom emotes may store `icon` (validated against `ICON_ORDER`). `ns.Runner:IconFor(entry)`.
+- Glyphs (`Data/Icons.lua`, `ns.Runner:IconFor(entry)`): every token in `Data/Categories.lua` has its own
+  `Media/Textures/Glyph_<TOKEN>.tga`, drawn in `Tools/emote_glyphs.js` (the data spec fails when one is missing
+  or two are identical; they must stay readable at 16 px). Unknown tokens fall back to the 13 category glyphs
+  `Glyph<Name>.tga`, which have a locale key `ICON_<NAME>` and are the choices for custom emotes (`icon`,
+  validated against `ICON_ORDER`).
 - Preview (spike): `CreateFrame("PlayerModel")`, `SetUnit("player")`, `SetAnimation(animID)` (reapplied on
   `OnModelLoaded`), replay through `OnAnimFinished` if the model has that script. Postures (stance) have no
   animID and show no card. Created on first hover, `ClearModel` when the panel hides; `/panto preview`

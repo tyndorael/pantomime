@@ -128,9 +128,6 @@ describe("Data/Icons.lua", function()
 		for category, name in pairs(ns.Data.CATEGORY_ICONS) do
 			assert(ordered[name], ("glyph %s of %s is not in ICON_ORDER"):format(name, category))
 		end
-		for token, name in pairs(ns.Data.ICONS) do
-			assert(ordered[name], ("glyph %s of %s is not in ICON_ORDER"):format(name, token))
-		end
 	end)
 
 	it("has a texture file and a label for every glyph", function()
@@ -148,15 +145,25 @@ describe("Data/Icons.lua", function()
 		end
 	end)
 
-	it("only names tokens that exist in the Forever client", function()
-		for token in pairs(ns.Data.ICONS) do
-			assert(clientTokens[token], "unknown token " .. token)
+	it("draws a different glyph for every emote of the Forever client", function()
+		local owner = {}
+		for token in pairs(clientTokens) do
+			local category = ns.Data.Categories[token]
+			if category then
+				local path = "Media/Textures/Glyph" .. ns.Data.IconFor(token, category) .. ".tga"
+				local file = io.open(path, "rb")
+				assert(file, "missing " .. path)
+				local pixels = file:read("*a")
+				file:close()
+				assert(not owner[pixels], ("%s and %s have the same glyph"):format(token, tostring(owner[pixels])))
+				owner[pixels] = token
+			end
 		end
 	end)
 
 	it("falls back from token to category to OTHER", function()
-		assert.are.equal("Music", ns.Data.IconFor("DANCE", "FUN"))
-		assert.are.equal("Laugh", ns.Data.IconFor("GIGGLE", "FUN"))
+		assert.are.equal("_DANCE", ns.Data.IconFor("DANCE", "FUN"))
+		assert.are.equal("Laugh", ns.Data.IconFor("NEWTOKEN", "FUN"))
 		assert.are.equal("Bubble", ns.Data.IconFor(nil, nil))
 	end)
 end)

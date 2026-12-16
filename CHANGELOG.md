@@ -16,6 +16,11 @@ MINOR for new features, PATCH for fixes.
   Slot N is favorite N, so it shows that favorite's shortcut key and follows the order of the Favorites tab.
   A new favorite that does not fit makes the bar grow to the next slot count (up to 12).
 
+### Changed
+
+- Every emote has its own icon. Emotes of the same kind used to share one (/wave and /bow both showed a
+  hand), so they looked the same in the grid, on the wheels and on the emote bar.
+
 ## [1.1.0] - 2026-12-11
 
 ### Added

@@ -8,6 +8,7 @@
 const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
+const EMOTE_GLYPHS = require("./emote_glyphs.js");
 
 const OUT_DIR = path.join(__dirname, "..", "Media", "Textures");
 const SAMPLES = 4; // supersampling per axis
@@ -147,7 +148,7 @@ const ICONS = {
 	// Rounded triangle pointing right: a chain playing.
 	Play: [shapes.polygon([[7, 4.5], [19, 12], [7, 19.5]])],
 
-	// Emote glyphs (Data/Icons.lua): one per category plus a few specials. Named Glyph<Name>.
+	// Category glyphs (Data/Icons.lua), also the choices for custom emotes. Named Glyph<Name>.
 	GlyphHand: [
 		...[7.5, 10.5, 13.5, 16.5].map((x, i) => shapes.polyline([[x, 12], [x, i === 0 || i === 3 ? 6 : 4]], 2.6)),
 		shapes.polygon([[6.2, 11], [17.8, 11], [17.8, 16], [15, 20.5], [9, 20.5], [6.2, 16.5]]),
@@ -276,6 +277,11 @@ writeMask("Circle", 128, rasterize(128, (x, y) => Math.hypot(x - 64, y - 64) <= 
 
 for (const [name, parts] of Object.entries(ICONS)) {
 	writeMask(name, 32, rasterize(32, iconCoverage(32, parts)));
+}
+
+// Emote glyphs: one per token, named Glyph_<TOKEN> (Tools/emote_glyphs.js).
+for (const [token, parts] of Object.entries(EMOTE_GLYPHS)) {
+	writeMask("Glyph_" + token, 32, rasterize(32, iconCoverage(32, parts)));
 }
 
 // Colored logo: mint mark on a slate rounded square (corner radius 14/64 of the size).
