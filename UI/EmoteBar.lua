@@ -504,10 +504,10 @@ local function OnFavoritesChanged()
 	knownFavoriteCount = count
 	if added and EmoteBar:IsEnabled() then
 		local bar = BarDB()
-		local slots, overflow = Layout.GrowSlots(count, bar.slots)
-		bar.slots = slots
+		local slotCount, overflow = Layout.GrowSlots(count, bar.slots)
+		bar.slots = slotCount
 		if overflow then
-			ns.Print(L.BAR_FULL:format(slots))
+			ns.Print(L.BAR_FULL:format(slotCount))
 		end
 	end
 	EmoteBar:Refresh()
